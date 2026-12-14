@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"The Send" — portfolio mockups</title>
+<style>
+  :root{
+    --bg:#0e1013; --panel:#15181d; --line:#262b33; --ink:#eceae4; --mute:#8b919a;
+    --accent:#ff7a3d;            /* the one UI accent: chalk-bag orange */
+    /* hold categories (data colours, not UI chrome) */
+    --hockey:#4cc9f0; --ai:#a77bf3; --tool:#ff7a3d; --game:#3ddc97; --web:#c9ccd1; --school:#f5c542;
+    --sans: "Inter", system-ui, sans-serif; --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box} body{margin:0;background:#2a2d33;color:#111;font:14px/1.45 var(--sans)}
+  .doc{max-width:1600px;margin:0 auto;padding:32px}
+  .doc>h1{color:#fff;font:700 28px var(--display);margin:0 0 4px}
+  .doc>p{color:#c9ccd1;margin:0 0 28px;max-width:900px}
+  .board{display:grid;grid-template-columns:1fr 330px;gap:24px;margin:0 0 56px}
+  .board h2{grid-column:1/-1;color:#fff;font:700 20px var(--display);margin:0}
+  .board h2 small{color:#9aa1ab;font:500 13px var(--sans);margin-left:8px}
+  .notes{background:#fffdf5;border-radius:10px;padding:16px 18px;font-size:13px;align-self:start}
+  .notes h3{margin:0 0 8px;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:#7a5b2a}
+  .notes ol{margin:0;padding-left:20px}.notes li{margin:0 0 7px}
+  .notes .vote{font:600 11px var(--mono);color:#7a5b2a;background:#f3e7c9;border-radius:4px;padding:1px 5px}
+  /* a browser-ish frame */
+  .frame{background:var(--bg);color:var(--ink);border-radius:12px;overflow:hidden;position:relative;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);border:1px solid #3a3f48}
+  .frame.desk{width:100%;aspect-ratio:1440/900}
+  .chrome{height:26px;background:#1d2026;display:flex;align-items:center;gap:6px;padding:0 10px}
+  .chrome i{width:9px;height:9px;border-radius:50%;background:#444a54;display:block}
+  .chrome span{margin-left:12px;font:11px var(--mono);color:#7f8691}
+  .pin{position:absolute;z-index:20;width:22px;height:22px;border-radius:50%;background:#e8402f;color:#fff;
+    font:700 12px/22px var(--sans);text-align:center;box-shadow:0 0 0 3px rgba(232,64,47,.25)}
+
+  /* scoreboard strip */
+  .ticker{height:34px;background:#07080a;border-bottom:1px solid var(--line);display:flex;align-items:center;
+    font:600 11px var(--mono);color:var(--mute);overflow:hidden;white-space:nowrap}
+  .ticker .lbl{background:var(--accent);color:#111;padding:0 10px;height:100%;display:flex;align-items:center;letter-spacing:.06em}
+  .game{display:flex;gap:10px;align-items:center;padding:0 16px;border-right:1px solid var(--line);height:100%}
+  .game b{color:var(--ink)} .game .live{color:#ff5a5a} .game .p{color:var(--hockey)}
+  /* header */
+  .hdr{height:52px;display:flex;align-items:center;gap:22px;padding:0 40px;border-bottom:1px solid var(--line);
+    font-size:13px;color:var(--mute);background:rgba(14,16,19,.92)}
+  .hdr .mark{font:700 18px var(--display);color:var(--ink);letter-spacing:-.02em}
+  .hdr .mark em{color:var(--accent);font-style:normal}
+  .hdr .sp{flex:1}
+  .btn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);font-size:12px}
+  .btn.solid{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+  .kbd{font:600 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--mute)}
+  .ico{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;font-size:11px;color:var(--mute)}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;height:calc(100% - 26px - 34px - 52px)}
+  .hero .copy{padding:70px 0 0 72px}
+  .eyebrow{font:600 12px var(--mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+  .hero h1{font:700 96px/0.92 var(--display);letter-spacing:-.045em;margin:18px 0 22px}
+  .hero p.lead{font-size:20px;color:#c4c7cc;max-width:520px;margin:0 0 26px}
+  .hero .ctas{display:flex;gap:10px}
+  .hero .meta{margin-top:40px;font:12px var(--mono);color:var(--mute);display:flex;gap:20px}
+  .wallcol{position:relative;overflow:hidden}
+  svg.wall{position:absolute;inset:0;width:100%;height:100%}
+  .scrollhint{position:absolute;left:72px;bottom:26px;font:12px var(--mono);color:var(--mute)}
+
+  /* cards */
+  .card{position:absolute;background:#171a20;border:1px solid #333944;border-radius:12px;padding:14px 16px;
+    width:300px;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:5}
+  .card h4{margin:0 0 2px;font:700 17px var(--display)}
+  .card .sub{font:11px var(--mono);color:var(--mute);margin-bottom:8px}
+  .card p{margin:0 0 10px;color:#c4c7cc;font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .chip{font:600 10.5px var(--mono);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:#aeb4bd}
+  .grade{font:700 11px var(--mono);border-radius:5px;padding:2px 6px;color:#111}
+  .odds{display:grid;gap:5px;margin:4px 0 10px}
+  .odds div{display:grid;grid-template-columns:40px 1fr 40px;gap:6px;align-items:center;font:11px var(--mono)}
+  .bar{height:7px;border-radius:4px;background:#2a2f37;overflow:hidden}.bar i{display:block;height:100%;background:var(--hockey)}
+
+  /* generic page sections */
+  .sec{padding:40px 72px}
+  .sec h2x{display:block}
+  .h2{font:700 44px/1 var(--display);letter-spacing:-.03em;margin:0 0 6px}
+  .kick{font:600 12px var(--mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .log{width:100%;border-collapse:collapse;font-size:13.5px}
+  .log th{font:600 10.5px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .log td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .log td b{font:700 15px var(--display)} .log .muted{color:var(--mute);font:12px var(--mono)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:190px;position:relative}
+  .tile h4{font:700 18px var(--display);margin:0 0 6px}.tile p{color:#b9bdc4;margin:0;font-size:13px}
+  .listgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .lcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:12px}
+  .lcard b{font:700 14px var(--display);display:block}.lcard span{color:var(--mute);font:10.5px var(--mono)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:12px}
+  .seg span{padding:5px 12px;color:var(--mute)}.seg .on{background:#262b33;color:var(--ink)}
+  /* drawer */
+  .drawer{position:absolute;right:0;top:0;bottom:0;width:480px;background:#14171c;border-left:1px solid #333944;
+    padding:26px 28px;box-shadow:-30px 0 60px rgba(0,0,0,.5)}
+  .shot{border-radius:10px;background:linear-gradient(135deg,#1d2a33,#0f1a21);height:200px;border:1px solid var(--line);
+    display:grid;place-items:center;color:#5b7c8c;font:12px var(--mono)}
+  /* palette */
+  .scrim{position:absolute;inset:26px 0 0;background:rgba(5,6,8,.7);backdrop-filter:blur(2px)}
+  .pal{position:absolute;left:50%;top:120px;transform:translateX(-50%);width:600px;background:#171a20;border:1px solid #39404b;
+    border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+  .pal .in{padding:16px 18px;border-bottom:1px solid var(--line);font-size:17px;display:flex;gap:10px;align-items:center}
+  .pal .grp{font:600 10.5px var(--mono);color:var(--mute);padding:10px 18px 4px;text-transform:uppercase;letter-spacing:.08em}
+  .pal .it{padding:9px 18px;display:flex;gap:10px;align-items:center;font-size:14px}
+  .pal .it.on{background:#232831;box-shadow:inset 3px 0 var(--accent)}
+  .pal .it em{margin-left:auto;font:11px var(--mono);color:var(--mute);font-style:normal}
+  /* phones */
+  .phones{display:flex;gap:22px}
+  .phone{width:300px;height:620px;border-radius:34px;border:8px solid #050506;overflow:hidden;position:relative;background:var(--bg);color:var(--ink);
+    box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .phone .ticker{height:28px;font-size:9.5px}.phone .hdr{height:44px;padding:0 14px}
+  /* storyboard */
+  .story{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .sb{background:var(--bg);border-radius:10px;border:1px solid #3a3f48;color:var(--ink);overflow:hidden}
+  .sb svg{display:block;width:100%;height:180px}
+  .sb p{margin:0;padding:10px 12px;font-size:12px;color:#c4c7cc;border-top:1px solid var(--line)}
+  .sb p b{color:#fff}
+  .light{--bg:#f4f1ea;--panel:#fffdf8;--line:#ddd6c8;--ink:#17191d;--mute:#6b6f76}
+  .light .ticker{background:#e9e4d8}.light .hdr{background:rgba(244,241,234,.92)}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>“The Send” — portfolio mockups</h1>
+  <p>Mid-fidelity sketches for the rebuild, drawn from your plan votes. Colours, type and layout are proposals. The 3D wall
+    is shown as flat art here; the real one is a three.js scene built from the Blender assets in <code>design/assets/</code>.
+    Red pins match the notes on the right.</p>
+
+  <!-- 1. FIRST SCREEN -->
+  <section class="board">
+    <h2>1 · First screen, desktop 1440 <small>scoreboard · sticky header · hero · wall begins</small></h2>
+    <div class="frame desk" id="f1">
+      <div class="chrome"><i></i><i></i><i></i><span>ajf-web-portfolio.netlify.app</span></div>
+      <div class="ticker">
+        <div class="lbl">NHL · TODAY</div>
+        <div class="game"><span class="live">● 2nd 11:42</span> <b>OTT 2</b> <span>TOR 1</span> <span class="p">OTT 58%</span></div>
+        <div class="game"><span>7:00 PM</span> <b>MTL</b> <span>BOS</span> <span class="p">BOS 61%</span></div>
+        <div class="game"><span>7:30 PM</span> <b>NYR</b> <span>TBL</span> <span class="p">NYR 52%</span></div>
+        <div class="game"><span>10:00 PM</span> <b>EDM</b> <span>VGK</span> <span class="p">EDM 55%</span></div>
+        <div class="game"><span>FINAL</span> <b>DAL 4</b> <span>CHI 2</span></div>
+        <div class="game"><span style="color:var(--accent)">Puckline picks →</span></div>
+      </div>
+      <div class="hdr">
+        <span class="mark">AF<em>.</em></span><span>Wall</span><span>Logbook</span><span>Off the wall</span>
+        <span class="sp"></span><span class="kbd">⌘K</span>
+        <span class="ico">GH</span><span class="ico">in</span><span class="ico">@</span>
+        <span class="btn solid">Résumé ↓</span><span class="ico">◐</span><span class="ico">♪</span>
+      </div>
+      <div class="hero">
+        <div class="copy">
+          <div class="eyebrow">Software developer · Ottawa</div>
+          <h1>Andrew<br>Foster<span style="color:var(--accent)">.</span></h1>
+          <p class="lead">5 years shipping AI and cloud services. Scrum Master at JSI. On weekends I build hockey models and climb.</p>
+          <div class="ctas"><span class="btn solid">Climb the wall ↓</span><span class="btn">Email me</span><span class="btn">Résumé</span></div>
+          <div class="meta"><span>40 repos on the wall</span><span>·</span><span>JSI · Cistel · eSight</span></div>
+        </div>
+        <div class="wallcol"><svg class="wall" id="heroWall" viewBox="0 0 680 700" preserveAspectRatio="xMidYMid slice"></svg></div>
+      </div>
+      <div class="pin" style="left:1.2%;top:5.6%">1</div>
+      <div class="pin" style="left:66%;top:9.4%">2</div>
+      <div class="pin" style="left:4.2%;top:32%">3</div>
+      <div class="pin" style="left:62%;top:40%">4</div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><b>Scoreboard strip</b>, 34 px, like nhl.com. Live games show period + clock; each game shows the Puckline favourite and its win probability. On off-days it collapses to “No games today · next: Tue 7 PM”. <span class="vote">C1 · P3</span></li>
+      <li><b>Sticky header</b>: résumé is the one solid button. ⌘K, theme ◐ and sound ♪ (off by default). <span class="vote">H2 · H4 · L1 · L4</span></li>
+      <li><b>Hero</b> is plain HTML: name, role and résumé render before any JS. Headline leads with the day job. <span class="vote">H1/H6 default</span></li>
+      <li><b>Wall</b> starts in the right column, top of the wall = newest work. Stickman hangs from a hold, idle swing; scroll pulls the camera into section 2.</li>
+    </ol></div>
+  </section>
+
+  <!-- 2. THE WALL -->
+  <section class="board">
+    <h2>2 · The Wall, mid-climb <small>pinned scroll section · holds = repos · hover card with live widget</small></h2>
+    <div class="frame desk" id="f2">
+      <div class="chrome"><i></i><i></i><i></i><span>#wall</span></div>
+      <div class="hdr"><span class="mark">AF<em>.</em></span><span style="color:var(--ink)">Wall</span><span>Logbook</span><span>Off the wall</span><span class="sp"></span><span class="kbd">⌘K</span><span class="btn solid">Résumé ↓</span></div>
+      <svg class="wall" id="midWall" viewBox="0 0 1440 790" preserveAspectRatio="xMidYMid slice" style="top:78px;height:calc(100% - 78px)"></svg>
+      <div style="position:absolute;left:40px;top:110px;z-index:4">
+        <div class="kick">The wall · 2019 → now</div>
+        <div class="h2">40 routes, one climber.</div>
+        <div style="color:var(--mute);font-size:13px;margin:6px 0 12px">Scroll to climb. Every hold is a repo.</div>
+        <div class="seg"><span class="on">Wall</span><span>List</span></div>
+      </div>
+      <div style="position:absolute;left:40px;bottom:30px;z-index:4;display:grid;gap:6px;font:11px var(--mono);color:var(--mute)">
+        <span><i class="dot" style="background:var(--hockey)"></i>Hockey &amp; sports data</span>
+        <span><i class="dot" style="background:var(--ai)"></i>AI &amp; agents</span>
+        <span><i class="dot" style="background:var(--tool)"></i>Tools &amp; automation</span>
+        <span><i class="dot" style="background:var(--game)"></i>Games &amp; sims</span>
+        <span><i class="dot" style="background:var(--web)"></i>Web &amp; course demos</span>
+        <span><i class="dot" style="background:var(--school)"></i>School</span>
+      </div>
+      <!-- altimeter -->
+      <div style="position:absolute;right:28px;top:110px;bottom:40px;width:56px;z-index:4;display:flex;flex-direction:column;justify-content:space-between;font:11px var(--mono);color:var(--mute);text-align:right">
+        <span style="color:var(--ink)">2026 ▸</span><span>2025</span><span>2024</span><span>2023</span><span>2021</span><span>2019</span>
+      </div>
+      <div class="card" style="left:67%;top:17%">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h4>fozzys-puckline</h4><span class="grade" style="background:var(--hockey)">V7</span></div>
+        <div class="sub">Python · GitHub Actions · Cloudflare · Dec 2026</div>
+        <p>NHL Elo ratings, win probabilities and over/unders, rebuilt every morning.</p>
+        <div class="odds">
+          <div><span>OTT</span><span class="bar"><i style="width:58%"></i></span><span>58%</span></div>
+          <div><span>BOS</span><span class="bar"><i style="width:61%"></i></span><span>61%</span></div>
+          <div><span>NYR</span><span class="bar"><i style="width:52%"></i></span><span>52%</span></div>
+        </div>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Elo</span><span class="chip">Actions</span><span class="chip">Cloudflare</span></div>
+        <div style="display:flex;gap:8px"><span class="btn solid">Live site ↗</span><span class="btn">Code</span><span class="btn">More</span></div>
+      </div>
+      <div class="pin" style="left:12%;top:31%">1</div>
+      <div class="pin" style="left:46%;top:44%">2</div>
+      <div class="pin" style="left:65.5%;top:15%">3</div>
+      <div class="pin" style="left:93%;top:13%">4</div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><b>Wall / List toggle</b>. List is the same repos as plain links (the accessible twin and the no-JS view). <span class="vote">E4</span></li>
+      <li><b>Stickman dynos</b> to the next hold each time a scroll “step” passes; chalk puff on landing. Scrolling back down climbs down. <span class="vote">C2</span></li>
+      <li><b>Hover / focus card</b>: name, grade (fun complexity rating V0–V8), stack chips, one line. No case study. Top holds carry <b>live widgets</b>: Puckline odds here, a playable Hearthlands tile on its hold. <span class="vote">K1 · P2 no · P3</span></li>
+      <li><b>Altimeter</b> = time. Course demos and school labs sit at the base as “warm-up boulders”. <span class="vote">P1 note</span></li>
+    </ol></div>
+  </section>
+
+  <!-- 3. DRAWER + LIST -->
+  <section class="board">
+    <h2>3 · Project drawer + list view <small>click a hold → drawer; toggle List for the plain grid</small></h2>
+    <div class="frame desk">
+      <div class="chrome"><i></i><i></i><i></i><span>#wall?view=list&amp;repo=agent-guild</span></div>
+      <div class="hdr"><span class="mark">AF<em>.</em></span><span style="color:var(--ink)">Wall</span><span>Logbook</span><span>Off the wall</span><span class="sp"></span><span class="kbd">⌘K</span><span class="btn solid">Résumé ↓</span></div>
+      <div class="sec" style="padding-top:28px;padding-right:540px">
+        <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:16px">
+          <div><div class="kick">The wall · list view</div><div class="h2" style="font-size:34px">All 40 routes</div></div>
+          <div class="seg"><span>Wall</span><span class="on">List</span></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">
+          <span class="btn" style="border-color:var(--accent)">All</span><span class="btn">Hockey</span><span class="btn">AI</span><span class="btn">Tools</span><span class="btn">Games</span><span class="btn">Web</span><span class="btn">School</span>
+        </div>
+        <div class="listgrid" id="listGrid"></div>
+      </div>
+      <div class="drawer">
+        <div style="display:flex;justify-content:space-between"><span class="kick">Hold 38 of 40 · Nov 2026</span><span class="ico">✕</span></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="h2" style="font-size:34px">agent-guild</div><span class="grade" style="background:var(--ai)">V6</span></div>
+        <p style="color:#c4c7cc">Your Claude Code sessions as an RPG guild: heroes, party members, quests and XP. Local-first.</p>
+        <div class="shot">screenshot / looping clip (AVIF, ≤ 60 KB)</div>
+        <div class="chips" style="margin-top:14px"><span class="chip">TypeScript</span><span class="chip">Node</span><span class="chip">React</span><span class="chip">SQLite</span><span class="chip">Vitest</span></div>
+        <div style="display:flex;gap:8px;margin:6px 0 18px"><span class="btn solid">GitHub ↗</span><span class="btn">Prev hold</span><span class="btn">Next hold</span></div>
+        <div style="font:11px var(--mono);color:var(--mute)">Esc closes · ← → moves between holds · URL is shareable</div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><b>List view</b>: filter chips by category, cards sorted newest first; course demos last. ~40 cards, almost one per repo. <span class="vote">P1 note</span></li>
+      <li><b>Drawer</b> instead of a separate page: one line, a screenshot or short loop, stack chips, links. Prev / Next walks the wall. <span class="vote">P2 no</span></li>
+      <li>Deep link <code>?repo=</code> so you can send someone straight to one project.</li>
+    </ol></div>
+  </section>
+
+  <!-- 4. LOGBOOK + OFF THE WALL -->
+  <section class="board">
+    <h2>4 · Logbook + Off the wall <small>experience as a route log · life outside work</small></h2>
+    <div class="frame desk">
+      <div class="chrome"><i></i><i></i><i></i><span>#logbook</span></div>
+      <div class="sec" style="padding-top:30px">
+        <div class="kick">Logbook</div><div class="h2" style="font-size:38px;margin-bottom:14px">Where I've climbed.</div>
+        <table class="log">
+          <tr><th style="width:22%">Route</th><th style="width:20%">Crag</th><th style="width:16%">Dates</th><th>Beta</th></tr>
+          <tr><td><b>Intermediate Software Developer</b><div class="muted">Scrum Master</div></td><td>JSI · Ottawa (hybrid)</td><td class="muted">Jan 2025 — now</td><td>AI-focused microservices in Python, C# and Java on Kubernetes. Runs the sprints. <span class="chip">+ one measured outcome</span></td></tr>
+          <tr><td><b>Software Developer</b></td><td>Cistel Technology</td><td class="muted">Dec 2021 — Jan 2025</td><td>Research projects and contracts across cloud and AI. <span class="chip">+ one measured outcome</span></td></tr>
+          <tr><td><b>B.Eng. Software Engineering</b></td><td>Carleton University</td><td class="muted">2016 — 2021</td><td>Capstone: automated GitHub kanban (4907AGC).</td></tr>
+          <tr><td><b>Software Engineer, intern</b></td><td>eSight Eyewear</td><td class="muted">Apr — Aug 2020</td><td>Development team for the eSight 4 release.</td></tr>
+        </table>
+      </div>
+      <div class="sec" style="padding-top:6px">
+        <div class="kick">Off the wall</div>
+        <div class="grid3">
+          <div class="tile"><svg viewBox="0 0 120 70" style="width:110px;height:64px" class="sm" data-pose="hang"></svg><h4>Climbing</h4><p>Bouldering most weeks. The wall up top is the one I can't fall off.</p></div>
+          <div class="tile"><svg viewBox="0 0 120 70" style="width:110px;height:64px" class="sm" data-pose="coach"></svg><h4>Coaching</h4><p>Part-time climbing coach: reading beta, building confidence.</p></div>
+          <div class="tile"><svg viewBox="0 0 120 70" style="width:110px;height:64px" class="sm" data-pose="teach"></svg><h4>Teaching kids to code</h4><p>Volunteer lessons in Scratch and Python. Kids-Coding-Quest came from there.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><b>Logbook</b> table uses climbing words lightly: Route = role, Crag = company, Beta = what you did. Data from your LinkedIn. Each row wants one number. <span class="vote">K2</span></li>
+      <li><b>Off the wall</b> tiles with stickman spot illustrations (same rig, still poses) instead of a photo. <span class="vote">K3 · H5 no · L3 no</span></li>
+    </ol></div>
+  </section>
+
+  <!-- 5. COMMAND MENU -->
+  <section class="board">
+    <h2>5 · ⌘K command menu <small>jump anywhere, toggle things, trigger eggs</small></h2>
+    <div class="frame desk">
+      <div class="chrome"><i></i><i></i><i></i><span>⌘K</span></div>
+      <svg class="wall" id="palWall" viewBox="0 0 1440 870" preserveAspectRatio="xMidYMid slice" style="top:26px;height:calc(100% - 26px)"></svg>
+      <div class="scrim"></div>
+      <div class="pal">
+        <div class="in"><span style="color:var(--accent)">⌕</span> <span>puck<span style="color:var(--accent)">|</span></span><span class="kbd" style="margin-left:auto">esc</span></div>
+        <div class="grp">Routes</div>
+        <div class="it on"><i class="dot" style="background:var(--hockey)"></i>fozzys-puckline <em>V7 · 2026</em></div>
+        <div class="it"><i class="dot" style="background:var(--hockey)"></i>pwhl-fantasy-hockey <em>V3 · 2024</em></div>
+        <div class="it"><i class="dot" style="background:var(--hockey)"></i>NHL_Elo <em>V2 · 2024</em></div>
+        <div class="grp">Actions</div>
+        <div class="it">↓ Download résumé <em>R</em></div>
+        <div class="it">✉ Copy email <em>E</em></div>
+        <div class="it">◐ Toggle light / dark <em>T</em></div>
+        <div class="it">♪ Sound on <em>S</em></div>
+        <div class="it">🏒 “Goal celly” <em>secret</em></div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li>Fuzzy search over repos, sections and actions. Enter on a route flies the camera to that hold and opens its drawer. <span class="vote">H4</span></li>
+      <li>Single-letter shortcuts shown on the right. Same list works on mobile from a search icon.</li>
+    </ol></div>
+  </section>
+
+  <!-- 6. MOBILE -->
+  <section class="board">
+    <h2>6 · Mobile 390 <small>hero · wall as a vertical strip · drawer as bottom sheet</small></h2>
+    <div class="phones">
+      <div class="phone">
+        <div class="ticker"><div class="lbl">NHL</div><div class="game"><span class="live">● 2nd</span><b>OTT 2</b><span>TOR 1</span></div><div class="game"><span>7:00</span><b>MTL</b><span>BOS</span></div></div>
+        <div class="hdr"><span class="mark">AF<em>.</em></span><span class="sp"></span><span class="ico">⌕</span><span class="btn solid" style="padding:4px 10px">CV</span><span class="ico">☰</span></div>
+        <div style="padding:26px 20px 0">
+          <div class="eyebrow" style="font-size:10px">Software developer · Ottawa</div>
+          <div style="font:700 54px/.92 var(--display);letter-spacing:-.045em;margin:12px 0 14px">Andrew<br>Foster<span style="color:var(--accent)">.</span></div>
+          <p style="color:#c4c7cc;font-size:14px;margin:0 0 16px">5 years shipping AI and cloud services. Scrum Master at JSI.</p>
+          <div style="display:flex;gap:8px"><span class="btn solid">Climb ↓</span><span class="btn">Email</span></div>
+        </div>
+        <svg class="wall" id="phWall1" viewBox="0 0 300 300" style="top:auto;bottom:0;height:270px"></svg>
+      </div>
+      <div class="phone">
+        <div class="hdr"><span class="mark">AF<em>.</em></span><span class="sp"></span><span class="seg" style="font-size:10px"><span class="on">Wall</span><span>List</span></span></div>
+        <svg class="wall" id="phWall2" viewBox="0 0 300 560" style="top:44px;height:calc(100% - 44px)"></svg>
+      </div>
+      <div class="phone">
+        <svg class="wall" id="phWall3" viewBox="0 0 300 600" style="opacity:.35"></svg>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#14171c;border-top:1px solid #333944;border-radius:18px 18px 0 0;padding:10px 18px 22px">
+          <div style="width:40px;height:4px;background:#3a3f48;border-radius:3px;margin:0 auto 12px"></div>
+          <div style="display:flex;align-items:center;gap:8px"><b style="font:700 22px var(--display)">hearthlands</b><span class="grade" style="background:var(--game)">V6</span></div>
+          <p style="color:#c4c7cc;font-size:13px;margin:6px 0 10px">Isometric procedural civ-sim. Civ meets Minecraft meets The Sims.</p>
+          <div class="shot" style="height:150px">playable tile (tap to start)</div>
+          <div class="chips" style="margin-top:10px"><span class="chip">TypeScript</span><span class="chip">PixiJS</span><span class="chip">Vite</span></div>
+          <div style="display:flex;gap:8px"><span class="btn solid">Play ↗</span><span class="btn">Code</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li>Scoreboard shrinks to a swipeable strip; header keeps CV + search.</li>
+      <li>Wall becomes a narrow vertical strip: the climber goes up as you scroll, holds are bigger tap targets (≥ 44 px).</li>
+      <li>Drawer becomes a bottom sheet. Live widgets are tap-to-start to save battery and data. <span class="vote">P3</span></li>
+    </ol></div>
+  </section>
+
+  <!-- 7. STORYBOARD -->
+  <section class="board">
+    <h2>7 · Stickman storyboard + easter eggs <small>animation clips the Blender rig must provide</small></h2>
+    <div class="story" id="story"></div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li>These frames are the animation clip list in <code>assets/ASSETS.md</code>: idle hang, reach, dyno, top-out, fall + catch, goal celly. <span class="vote">C2 · L4</span></li>
+      <li>Sound (off by default): chalk clap on landing, rope zip on fall, goal horn on celly.</li>
+      <li>Eggs: Konami code → goal celly; type “fozzy” → a puck slides along the scoreboard; scroll very fast → stickman falls and the rope catches him.</li>
+    </ol></div>
+  </section>
+
+  <!-- 8. LIGHT THEME -->
+  <section class="board">
+    <h2>8 · Light theme <small>same layout, warm paper background</small></h2>
+    <div class="frame desk light" style="aspect-ratio:1440/560">
+      <div class="chrome"><i></i><i></i><i></i><span>theme: light</span></div>
+      <div class="hdr"><span class="mark">AF<em>.</em></span><span>Wall</span><span>Logbook</span><span>Off the wall</span><span class="sp"></span><span class="kbd">⌘K</span><span class="btn solid">Résumé ↓</span><span class="ico">◑</span></div>
+      <div class="hero" style="height:calc(100% - 78px)">
+        <div class="copy" style="padding-top:44px">
+          <div class="eyebrow">Software developer · Ottawa</div>
+          <h1 style="font-size:80px">Andrew<br>Foster<span style="color:var(--accent)">.</span></h1>
+        </div>
+        <div class="wallcol"><svg class="wall" id="lightWall" viewBox="0 0 680 440" preserveAspectRatio="xMidYMid slice"></svg></div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li>Dark is the default; light is a toggle that remembers your choice. The wall gets a paler plywood texture. <span class="vote">L1</span></li>
+      <li>Accent orange darkens a step in light mode to keep 4.5:1 contrast on text.</li>
+    </ol></div>
+  </section>
+  <!-- 9. BLENDER GREYBOX -->
+  <section class="board">
+    <h2>9 · Blender greybox renders <small>real GLB assets, generated by assets/build_assets.py</small></h2>
+    <div style="display:grid;gap:14px">
+      <img src="assets/previews/hero_scene.png" alt="Greybox render: stickman climber reaching for a hold on a dark plywood wall dotted with coloured holds" style="width:100%;border-radius:12px">
+      <img src="assets/previews/stickman_poses.png" alt="Stickman pose sheet: hang, reach, crouch, dyno, top-out, fall, goal celly" style="width:100%;border-radius:12px">
+      <img src="assets/previews/holds.png" alt="Hold set: jug, crimp, sloper, pinch, pocket, volume, macro in category colours" style="width:100%;border-radius:12px">
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><b>Hero scene</b>: also the share image and the still shown with reduced motion or no JS.</li>
+      <li><b>Stickman</b>: 10-bone rig, 6 clips (idle hang, reach, dyno, top-out, fall + catch, goal celly). 178 KB before compression.</li>
+      <li><b>Holds</b>: 7 shapes, grey in the file, tinted per repo category at runtime. 51 KB.</li>
+      <li>Full list, budgets and what's still to make: <code>assets/ASSETS.md</code>.</li>
+    </ol></div>
+  </section>
+</div>
+
+<script>
+// ---- repos placed on the wall (newest at top). cat: hockey ai tool game web school
+const REPOS = [
+ ['fozzys-puckline','hockey',2026,7],['AjFroster','web',2026,1],['agent-guild','ai',2026,6],['nhl-pokemon','hockey',2026,4],
+ ['Ottawa-sign-up','tool',2026,6],['lookback','tool',2026,5],['hearthlands','game',2026,6],['NHL fantasy prep','hockey',2026,5],
+ ['Sentinels','ai',2026,4],['movie-league','web',2026,4],['Finance-Tracker','tool',2026,3],['Text_Transformation','ai',2024,3],
+ ['pwhl-fantasy-hockey','hockey',2024,3],['jobify','web',2024,3],['RPS_Hand-Detection','ai',2024,4],['postgresql-supabase','web',2024,2],
+ ['NHL_Elo','hockey',2024,2],['Chess_Buddy','game',2024,3],['Kids-Coding-Quest','game',2024,2],['Flask-Movie-App','web',2024,2],
+ ['worse-ikea','web',2024,2],['Mix-Master','web',2024,1],['CMS-Project','web',2024,1],['Unsplash-Images','web',2024,1],
+ ['Cart-Project','web',2024,1],['Grocery-Buddy','web',2024,1],['colour-generator','web',2024,0],['Menu-Project','web',2024,0],
+ ['Tours-Project','web',2024,0],['TickList','tool',2023,2],['4907AGC','school',2021,3],['SYSC_4005','school',2021,2],
+ ['Sysc4806','school',2021,2],['cv','web',2021,0],['Sysc3110Labs','school',2019,1],
+];
+const COL = {hockey:'#4cc9f0',ai:'#a77bf3',tool:'#ff7a3d',game:'#3ddc97',web:'#c9ccd1',school:'#f5c542'};
+const NS='http://www.w3.org/2000/svg';
+let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e;};
+
+function holdPath(x,y,r,k){ // irregular blob = hold
+  const pts=[];const n=7;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+k;const rr=r*(0.72+((Math.sin(k*9+i*2.3)+1)/2)*0.45);pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*0.8]);}
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];d+=` Q${p[0]},${p[1]} ${(p[0]+q[0])/2},${(p[1]+q[1])/2}`;}
+  return d+'Z';
+}
+// stickman: pose = hang | reach | dyno | top | fall | celly | coach | teach | idle
+function stick(g,x,y,s,pose,col='#eceae4'){
+  const P={ // [headx,heady, hip, lhand, rhand, lfoot, rfoot] relative, unit ~ 10
+    hang:{h:[0,-3],n:[0,-1.6],hip:[0,2.5],lh:[-1.6,-6],rh:[1.4,-6.2],lf:[-1.8,6.2],rf:[2.2,5.4],le:[-1.5,-3.6],re:[1.5,-3.6],lk:[-2.4,4.4],rk:[2.6,3.6]},
+    reach:{h:[0.4,-3],n:[0.3,-1.6],hip:[0,2.5],lh:[-1.4,-5.8],rh:[3.2,-7.4],lf:[-1.2,6.4],rf:[2.6,4],le:[-1.4,-3.4],re:[2.1,-4.4],lk:[-1.8,4.4],rk:[3.2,2.6]},
+    dyno:{h:[0,-3.2],n:[0,-1.8],hip:[0,2.2],lh:[-1,-7.6],rh:[1,-7.8],lf:[-1.6,5.4],rf:[1.4,6],le:[-0.9,-4.8],re:[0.9,-4.8],lk:[-2.6,3.6],rk:[1.8,4.4]},
+    top:{h:[0,-3],n:[0,-1.6],hip:[0,2.5],lh:[-3.6,-6.4],rh:[3.6,-6.4],lf:[-1.4,6.6],rf:[1.4,6.6],le:[-2.4,-3.6],re:[2.4,-3.6],lk:[-1.6,4.6],rk:[1.6,4.6]},
+    fall:{h:[1.2,-2.6],n:[0.8,-1.2],hip:[-0.4,2.6],lh:[-3.6,-3],rh:[4,-1],lf:[-3.4,5],rf:[2.8,6],le:[-2,-1.6],re:[2.6,-0.6],lk:[-2.4,3.8],rk:[1.6,4.4]},
+    celly:{h:[0,-3],n:[0,-1.6],hip:[0,2.5],lh:[-1,0.6],rh:[2.6,-6.4],lf:[-2.2,6.6],rf:[3.4,4.6],le:[-1.6,-0.6],re:[1.8,-3.8],lk:[-1.6,4.6],rk:[2.4,3]},
+    coach:{h:[0,-3],n:[0,-1.6],hip:[0,2.5],lh:[-1.2,2],rh:[3.8,-3.4],lf:[-1.4,6.6],rf:[1.4,6.6],le:[-1,0],re:[2.2,-1.6],lk:[-1.2,4.6],rk:[1.2,4.6]},
+    teach:{h:[0,-3],n:[0,-1.6],hip:[0,2.5],lh:[-1,2],rh:[3.4,0],lf:[-1.4,6.6],rf:[1.4,6.6],le:[-1,0],re:[1.8,-0.6],lk:[-1.2,4.6],rk:[1.2,4.6]},
+  }[pose];
+  const T=p=>[x+p[0]*s,y+p[1]*s];
+  const gg=el('g',{stroke:col,'stroke-width':Math.max(1.6,s*0.42),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'},g);
+  const L=(...ps)=>el('polyline',{points:ps.map(p=>T(p).join(',')).join(' ')},gg);
+  L(P.n,P.hip);L(P.n,P.le,P.lh);L(P.n,P.re,P.rh);L(P.hip,P.lk,P.lf);L(P.hip,P.rk,P.rf);
+  const h=T(P.h);el('circle',{cx:h[0],cy:h[1],r:s*1.15,fill:col,stroke:'none'},gg);
+  if(pose==='celly'){const a=T(P.rh);el('line',{x1:a[0],y1:a[1],x2:a[0]+s*1.5,y2:a[1]-s*4.5,stroke:'#d9b27a','stroke-width':s*0.5},gg);el('line',{x1:a[0]+s*1.5,y1:a[1]-s*4.5,x2:a[0]+s*3,y2:a[1]-s*4.2,stroke:'#d9b27a','stroke-width':s*0.5},gg);}
+  return gg;
+}
+function plywood(svg,w,h,light){
+  const defs=el('defs',{},svg);
+  const pat=el('pattern',{id:'tn'+svg.id,width:40,height:40,patternUnits:'userSpaceOnUse'},defs);
+  el('circle',{cx:20,cy:20,r:1.6,fill:light?'#cdbf9f':'#2a2f36'},pat);
+  const grd=el('linearGradient',{id:'gw'+svg.id,x1:0,y1:0,x2:0,y2:1},defs);
+  el('stop',{offset:0,'stop-color':light?'#e9dcc0':'#1b1f25'},grd);el('stop',{offset:1,'stop-color':light?'#dccca9':'#12151a'},grd);
+  el('rect',{width:w,height:h,fill:`url(#gw${svg.id})`},svg);
+  el('rect',{width:w,height:h,fill:`url(#tn${svg.id})`},svg);
+  for(let y=0;y<h;y+=200) el('line',{x1:0,y1:y,x2:w,y2:y,stroke:light?'#cdbf9f':'#232830','stroke-width':2},svg);
+  for(let x=0;x<w;x+=240) el('line',{x1:x,y1:0,x2:x,y2:h,stroke:light?'#cdbf9f':'#232830','stroke-width':2},svg);
+}
+function drawWall(id,{from=0,count=12,w,h,scale=1,climber=null,light=false,highlight=null,labels=false,xr=[0.15,0.85]}){
+  const svg=document.getElementById(id);if(!svg)return;plywood(svg,w,h,light);
+  const items=REPOS.slice(from,from+count);const pos=[];
+  items.forEach((r,i)=>{seed=17+i*31+from;const y=h*0.08+(i/(count))*h*0.88+rnd()*20;const x=w*xr[0]+rnd()*w*(xr[1]-xr[0]);pos.push([x,y,r]);});
+  // route line
+  el('polyline',{points:pos.map(p=>p.slice(0,2).join(',')).join(' '),fill:'none',stroke:light?'#b9a77f':'#3a414c','stroke-width':1.5,'stroke-dasharray':'4 6'},svg);
+  pos.forEach(([x,y,r],i)=>{
+    const rr=(10+r[3]*2.2)*scale;const g=el('g',{},svg);
+    el('ellipse',{cx:x+3,cy:y+5,rx:rr,ry:rr*0.7,fill:'rgba(0,0,0,.35)'},g);
+    el('path',{d:holdPath(x,y,rr,i*1.7),fill:COL[r[1]],stroke:highlight===r[0]?'#fff':'rgba(0,0,0,.35)','stroke-width':highlight===r[0]?3:1},g);
+    el('circle',{cx:x-rr*0.25,cy:y-rr*0.25,r:rr*0.18,fill:'rgba(255,255,255,.35)'},g);
+    if(labels) el('text',{x:x+rr+6,y:y+4,fill:light?'#6b6f76':'#8b919a','font-size':11*scale,'font-family':'JetBrains Mono, monospace'},g).textContent=r[0];
+  });
+  if(climber!=null){const p=pos[climber];stick(svg,p[0]+4,p[1]+30*scale,5.2*scale,'reach',light?'#17191d':'#eceae4');
+    // chalk puff
+    for(let k=0;k<6;k++){seed=99+k;el('circle',{cx:p[0]+(rnd()-0.5)*26,cy:p[1]-6+(rnd()-0.5)*16,r:2+rnd()*4,fill:'rgba(255,255,255,.28)'},svg);}
+  }
+  return pos;
+}
+drawWall('heroWall',{from:0,count:9,w:680,h:700,scale:1.25,climber:2,labels:true});
+drawWall('midWall',{from:0,count:15,w:1440,h:790,scale:1.3,climber:4,highlight:'fozzys-puckline',labels:true,xr:[0.47,0.6]});
+drawWall('palWall',{from:10,count:14,w:1440,h:870,scale:1.2,climber:3});
+drawWall('phWall1',{from:0,count:5,w:300,h:300,scale:0.9,climber:1});
+drawWall('phWall2',{from:2,count:10,w:300,h:560,scale:1.1,climber:3,labels:true});
+drawWall('phWall3',{from:5,count:9,w:300,h:600,scale:1,highlight:'hearthlands'});
+drawWall('lightWall',{from:0,count:7,w:680,h:440,scale:1.1,climber:2,light:true,labels:true});
+// list grid
+const lg=document.getElementById('listGrid');
+REPOS.slice(0,16).forEach(r=>{const d=document.createElement('div');d.className='lcard';d.innerHTML=`<b><i class="dot" style="background:${COL[r[1]]}"></i>${r[0]}</b><span>${r[2]} · V${r[3]} · ${r[1]}</span>`;lg.appendChild(d);});
+const more=document.createElement('div');more.className='lcard';more.style.cssText='display:grid;place-items:center;color:#8b919a';more.textContent='+ 19 more · course demos at the end';lg.appendChild(more);
+// small spot illustrations
+document.querySelectorAll('svg.sm').forEach(s=>{const pose=s.dataset.pose;
+  if(pose==='hang'){el('path',{d:holdPath(60,12,8,1),fill:'#ff7a3d'},s);stick(s,60,40,4,'hang');}
+  if(pose==='coach'){stick(s,38,38,4,'coach');el('path',{d:holdPath(96,14,6,2),fill:'#4cc9f0'},s);stick(s,96,44,3,'reach');}
+  if(pose==='teach'){el('rect',{x:62,y:14,width:46,height:30,rx:3,fill:'#262b33',stroke:'#3ddc97'},s);el('text',{x:67,y:33,fill:'#3ddc97','font-size':9,'font-family':'monospace'},s).textContent='print()';stick(s,40,40,4,'teach');stick(s,82,52,2.6,'coach');}
+});
+// storyboard frames
+const frames=[['hang','Idle hang','Default loop. Slight swing, breathing. 2 s.'],['reach','Reach','Next hold is close: one arm reaches. 0.4 s.'],
+  ['dyno','Dyno','Next hold is far: crouch, jump, catch. Chalk puff on catch. 0.8 s.'],['top','Top-out','Reaches the summit flag (newest repo). Arms up. 1.2 s.'],
+  ['fall','Fall + catch','Scroll too fast: slips, rope catches, swings back. Egg. 1.5 s.'],['celly','Goal celly','Konami code: stick raised, knee slide on the wall. Egg. 2 s.'],
+  ['coach','Coach (still)','Spot pose for Off the wall.'],['teach','Teach (still)','Spot pose for Off the wall.']];
+const st=document.getElementById('story');
+frames.forEach(([p,t,d],i)=>{const sb=document.createElement('div');sb.className='sb';const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 200 180');sb.appendChild(s);
+  plywood(s,200,180,false);
+  if(p!=='coach'&&p!=='teach'){el('path',{d:holdPath(100,p==='top'?60:52,11,i),fill:['#ff7a3d','#4cc9f0','#a77bf3','#3ddc97','#f5c542','#4cc9f0'][i]},s);}
+  if(p==='top'){el('line',{x1:100,y1:20,x2:100,y2:52,stroke:'#eceae4','stroke-width':2},s);el('path',{d:'M100,20 L124,27 L100,34Z',fill:'#ff7a3d'},s);}
+  if(p==='fall'){el('path',{d:'M100,10 Q110,60 118,92',stroke:'#f5c542','stroke-width':2,fill:'none','stroke-dasharray':'3 3'},s);}
+  if(p==='dyno'){el('path',{d:holdPath(70,128,8,4),fill:'#c9ccd1'},s);el('path',{d:'M72,120 Q80,90 98,66',stroke:'#8b919a','stroke-width':1.5,fill:'none','stroke-dasharray':'3 4'},s);}
+  const y={hang:92,reach:94,dyno:94,top:96,fall:110,celly:96,coach:110,teach:110}[p];
+  stick(s,p==='fall'?118:100,y,7,p);
+  if(p==='dyno'){for(let k=0;k<6;k++){seed=5+k;el('circle',{cx:100+(rnd()-0.5)*30,cy:48+(rnd()-0.5)*14,r:2+rnd()*4,fill:'rgba(255,255,255,.3)'},s);}}
+  if(p==='teach'){stick(s,150,120,4.5,'coach');}
+  if(p==='coach'){el('path',{d:holdPath(150,50,8,3),fill:'#4cc9f0'},s);stick(s,150,88,5,'reach');}
+  const cap=document.createElement('p');cap.innerHTML=`<b>${i+1}. ${t}</b> — ${d}`;sb.appendChild(cap);st.appendChild(sb);});
+</script>
+</body>
+</html>
