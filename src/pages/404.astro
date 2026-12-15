@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Stickman from '../components/Stickman.astro';
+---
+<Base title="Off route · Andrew Foster" description="This page isn't on the wall.">
+  <Header home={false} />
+  <main id="main" class="mx-auto flex max-w-3xl flex-col items-center px-5 py-24 text-center">
+    <svg viewBox="0 0 200 150" class="h-48 w-64 text-ink" aria-hidden="true">
+      <path d="M100 8 Q110 50 122 92" class="stroke-school" stroke-width="2" stroke-dasharray="4 4" fill="none" />
+      <path d="M90 10q10-7 20 0q7 6-2 10q-11 5-18-1q-5-4 0-9z" class="fill-tool" />
+      <Stickman pose="fall" x={124} y={110} s={7} />
+    </svg>
+    <p class="kick mt-6">404 · Off route</p>
+    <h1 class="mt-2 font-display text-5xl font-normal tracking-[-0.03em]">You fell off the wall.</h1>
+    <p class="mt-4 text-ink/85">The rope caught you. This page isn't on the wall, but every repo is.</p>
+    <a class="btn-solid mt-8" href="/">Back to the wall</a>
+  </main>
+</Base>

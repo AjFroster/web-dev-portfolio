@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import WallList from '../components/WallList.astro';
+import Logbook from '../components/Logbook.astro';
+import OffTheWall from '../components/OffTheWall.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { buildRoutes } from '../lib/wall';
+
+const routes = buildRoutes();
+---
+<Base>
+  <Header />
+  <main id="main">
+    <Hero />
+    <SelectedWork routes={routes} />
+    <Logbook />
+    <WallList routes={routes} />
+    <OffTheWall />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

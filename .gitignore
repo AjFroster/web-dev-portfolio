@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Test output
+/test-results/
+/playwright-report/
+/lhci-report/
+/.lighthouseci/
+.astro/
+
+# Agent hand-off notes (Claude <-> Astra/Codex). Local only, never committed.
+/AGENTS/
+
+# Chrome temp profiles that Lighthouse leaves behind on WSL
+/C:*

@@ -1,0 +1,29 @@
+---
+import experience from '../data/experience.json';
+import { ym } from '../lib/dates';
+---
+<section id="logbook" aria-labelledby="logbook-h" class="border-y border-line bg-panel/40">
+  <div class="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:scroll-mt-16">
+    <p class="kick">Logbook</p>
+    <h2 id="logbook-h" class="mt-2 font-display text-4xl font-normal tracking-[-0.03em] sm:text-6xl">Where I've climbed.</h2>
+    <div class="mt-10 hidden grid-cols-[1.3fr_1fr_0.8fr_2fr] gap-6 border-b border-line pb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-mute md:grid" aria-hidden="true">
+      <span>Route</span><span>Crag</span><span>Dates</span><span>Beta</span>
+    </div>
+    <ol class="divide-y divide-line border-b border-line md:mt-0 mt-8 border-t md:border-t-0" role="list">
+      {experience.map((e) => (
+        <li class="grid gap-1.5 py-6 md:grid-cols-[1.3fr_1fr_0.8fr_2fr] md:gap-6">
+          <h3 class="font-sans text-lg font-semibold leading-snug">
+            {e.role}
+            {!e.end && <span class="ml-2 inline-block rounded-full border border-accent px-2 py-px align-middle font-mono text-[10px] font-semibold uppercase tracking-wider text-accent-ink">On the wall now</span>}
+          </h3>
+          <p class="text-sm"><span class="font-semibold">{e.org}</span><br class="hidden md:block" /><span class="text-mute"> · {e.place}</span></p>
+          <p class="font-mono text-xs text-mute"><time datetime={e.start}>{ym(e.start)}</time> – {e.end ? <time datetime={e.end}>{ym(e.end)}</time> : 'now'}</p>
+          <div>
+            <p class="text-sm leading-relaxed text-ink/85">{e.beta}</p>
+            {e.tags.length > 0 && <ul class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Stack">{e.tags.map((t) => <li class="chip">{t}</li>)}</ul>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

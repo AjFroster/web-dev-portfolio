@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/newsreader/latin-400-italic.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Citadel of Mist (D-08/D-09): icy daylight is the default; [data-theme="dark"] on <html> is ember dusk. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-hockey: #4cc9f0;
+  --color-ai: #a77bf3;
+  --color-tool: #ff7a3d;
+  --color-game: #3ddc97;
+  --color-web: #c9ccd1;
+  --color-school: #f5c542;
+}
+
+:root {
+  --bg: #f6fbff; --panel: #ffffff; --line: #cddfea; --ink: #112f49; --mute: #455f76;
+  --accent: #096ca8; --accent-ink: #075f94; --on-accent: #fff;
+  --sky: #caedff; --ridge: #99c9e6; --far: #deeffa; --castle: #3f8fc4;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #151518; --panel: #1d1b1f; --line: #403738; --ink: #fff4e7; --mute: #d0c2bc;
+  --accent: #ff955b; --accent-ink: #ff9d66; --on-accent: #151518;
+  --sky: #873b26; --ridge: #a15439; --far: #352429; --castle: #e07a4a;
+  color-scheme: dark;
+}
+/* Colours ease between themes; the heron's own transformation runs in its canvas. */
+html.theme-shift, html.theme-shift * { transition: background-color .6s ease, color .6s ease, border-color .6s ease, fill .6s ease, stroke .6s ease, stop-color .6s ease !important; }
+
+html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Wall filters: CSS only, so they work with JavaScript off (decision D-06). */
+.fchip { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; border:1px solid var(--line); border-radius:999px; padding:.3rem .8rem; font-size:.8125rem; color:var(--mute); }
+.fchip:hover { color: var(--ink); }
+.fchip:has(input:checked) { border-color: var(--accent); color: var(--ink); background: var(--panel); }
+.fchip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wall:has(#f-hockey:checked) [data-cat]:not([data-cat="hockey"]),
+.wall:has(#f-hockey:checked) .ygroup:not(:has([data-cat="hockey"])) { display: none; }
+.wall:has(#f-ai:checked) [data-cat]:not([data-cat="ai"]),
+.wall:has(#f-ai:checked) .ygroup:not(:has([data-cat="ai"])) { display: none; }
+.wall:has(#f-tool:checked) [data-cat]:not([data-cat="tool"]),
+.wall:has(#f-tool:checked) .ygroup:not(:has([data-cat="tool"])) { display: none; }
+.wall:has(#f-game:checked) [data-cat]:not([data-cat="game"]),
+.wall:has(#f-game:checked) .ygroup:not(:has([data-cat="game"])) { display: none; }
+.wall:has(#f-web:checked) [data-cat]:not([data-cat="web"]),
+.wall:has(#f-web:checked) .ygroup:not(:has([data-cat="web"])) { display: none; }
+.wall:has(#f-school:checked) [data-cat]:not([data-cat="school"]),
+.wall:has(#f-school:checked) .ygroup:not(:has([data-cat="school"])) { display: none; }
+
+@utility kick { @apply font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-ink; }
+@utility btn { @apply inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-accent; }
+@utility btn-solid { @apply inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent px-3.5 py-1.5 text-sm font-bold; color: var(--on-accent); }
+@utility chip { @apply rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-mute; }
+
+/* Résumé: print as a clean black-on-white one-pager. */
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme="dark"] { --bg: #fff; --panel: #fff; --line: #ccc; --ink: #000; --mute: #444; --accent: #000; --accent-ink: #000; }
+  html { font-size: 11px; }
+  .resume a { text-decoration: none; }
+}
+
+/* Below-the-fold sections skip layout and paint until they near the viewport (keeps first-load main-thread work low). */
+#logbook, #wall, #off-the-wall, #contact { content-visibility: auto; contain-intrinsic-size: auto 900px; }

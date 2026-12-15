@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-5 py-8 text-sm text-mute">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <a class="hover:text-ink" href={site.github} rel="me">GitHub</a>
+    <a class="hover:text-ink" href={site.linkedin} rel="me">LinkedIn</a>
+    {site.email && <a class="hover:text-ink" href={`mailto:${site.email}`}>{site.email}</a>}
+    <span class="flex-1"></span>
+    <span class="font-mono text-xs">Built with Astro. Chalk not included.</span>
+  </div>
+</footer>

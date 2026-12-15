@@ -1,0 +1,127 @@
+---
+// Slim NHL strip above the header (D-09, T-009). Rendered at build from a snapshot so it has content
+// with JavaScript off and never shifts the layout; the script refreshes it from /api/scores every minute.
+// It scrolls only with JavaScript on, pauses on hover/focus or with the button, and stays still under
+// reduced motion.
+import { fetchScores, type ScoreBoard } from '../lib/scores';
+
+const g = globalThis as unknown as { __nhlSnapshot?: Promise<ScoreBoard> };
+g.__nhlSnapshot ??= fetchScores(fetch, 5000);
+const board = await g.__nhlSnapshot;
+const label = board.ok && board.date ? `NHL · ${board.date.slice(5).replace('-', '/')}` : 'NHL';
+---
+<div id="scores" class="scores print:hidden" role="region" aria-label="NHL scores">
+  <strong class="label" data-label>{label}</strong>
+  <div class="viewport" role="group" tabindex="0" aria-label="Today's games, scrollable">
+    <div class="belt" data-belt>
+      <ul class="group" role="list">
+        {board.scores.length === 0 && (
+          <li>{board.ok ? 'No games today' : <a href="https://www.nhl.com/scores" class="underline">Scores on nhl.com</a>}</li>
+        )}
+        {board.scores.map((s) => (
+          <li>
+            <b>{s.away}</b>{s.awayScore !== null && <span>{s.awayScore}</span>}<i aria-label="at">@</i>
+            <b>{s.home}</b>{s.homeScore !== null && <span>{s.homeScore}</span>}
+            <small class:list={[s.live && 'on']}>{s.live && <span aria-hidden="true">● </span>}{s.status}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <button type="button" class="pause" data-pause hidden aria-label="Pause scores"><span aria-hidden="true">Ⅱ</span></button>
+</div>
+
+<style is:global>
+  .scores { --strip: #e1f2ff; display: flex; align-items: center; height: 2.25rem; background: var(--strip); border-bottom: 1px solid var(--line);
+    font: 600 12px/1 var(--font-mono); letter-spacing: .03em; color: var(--ink); }
+  :root[data-theme='dark'] .scores { --strip: #0f0f12; }
+  .scores .label { white-space: nowrap; padding: 0 1rem; color: var(--accent-ink); }
+  .scores .viewport { flex: 1; overflow-x: auto; scrollbar-width: none; height: 100%; display: flex; align-items: center; }
+  .scores .viewport::-webkit-scrollbar { display: none; }
+  .scores .belt { display: flex; width: max-content; }
+  .scores .group { display: flex; }
+  .scores li { display: flex; align-items: center; gap: .55rem; padding: 0 1.1rem; border-left: 1px solid var(--line); white-space: nowrap; height: 1.25rem; }
+  .scores i { font-style: normal; color: var(--mute); }
+  .scores small { font-size: 11px; color: var(--mute); }
+  .scores small.on { color: var(--accent-ink); }
+  .scores .pause { align-self: stretch; padding: 0 .9rem; border-left: 1px solid var(--line); color: var(--accent-ink); font: bold 14px/1 system-ui; cursor: pointer; }
+  .scores[data-run] .viewport { overflow: hidden; }
+  .scores[data-run] .belt { animation: belt var(--duration, 60s) linear infinite; }
+  .scores[data-run] .viewport:hover .belt, .scores[data-run] .viewport:focus-within .belt { animation-play-state: paused; }
+  @keyframes belt { to { transform: translateX(-50%); } }
+  @media (max-width: 600px) { .scores .label { padding: 0 .65rem; } .scores li { padding: 0 .75rem; gap: .45rem; } }
+</style>
+
+<script>
+  import type { ScoreBoard } from '../lib/scores';
+
+  const root = document.getElementById('scores');
+  if (root) {
+    const belt = root.querySelector<HTMLElement>('[data-belt]')!;
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    const btn = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    let last = '';
+
+    const setRun = () => {
+      const group = belt.querySelector<HTMLElement>('.group')!;
+      belt.querySelectorAll('[data-copy]').forEach((n) => n.remove());
+      const fits = group.offsetWidth <= (belt.parentElement?.clientWidth ?? 0);
+      btn.hidden = fits || reduced.matches;
+      if (fits || paused) { root.removeAttribute('data-run'); return; }
+      const copy = group.cloneNode(true) as HTMLElement;
+      copy.dataset.copy = ''; copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+      belt.append(copy);
+      belt.style.setProperty('--duration', `${Math.max(20, group.offsetWidth / 34)}s`);
+      root.setAttribute('data-run', '');
+    };
+
+    const render = (b: ScoreBoard) => {
+      const key = JSON.stringify(b.scores);
+      if (key === last) return;
+      last = key;
+      label.textContent = b.date ? `NHL · ${b.date.slice(5).replace('-', '/')}` : 'NHL';
+      const ul = document.createElement('ul');
+      ul.className = 'group'; ul.setAttribute('role', 'list');
+      if (!b.scores.length) { const li = document.createElement('li'); li.textContent = 'No games today'; ul.append(li); }
+      for (const s of b.scores) {
+        const li = document.createElement('li');
+        const team = (t: string, n: number | null) => {
+          const el = document.createElement('b'); el.textContent = t; li.append(el);
+          if (n !== null) { const sc = document.createElement('span'); sc.textContent = String(n); li.append(sc); }
+        };
+        team(s.away, s.awayScore);
+        const at = document.createElement('i'); at.textContent = '@'; at.setAttribute('aria-label', 'at'); li.append(at);
+        team(s.home, s.homeScore);
+        const st = document.createElement('small'); st.textContent = (s.live ? '● ' : '') + s.status;
+        if (s.live) st.className = 'on';
+        li.append(st); ul.append(li);
+      }
+      belt.replaceChildren(ul);
+      setRun();
+    };
+
+    const refresh = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/scores', { signal: AbortSignal.timeout(8000) });
+        const b = (await res.json()) as ScoreBoard;
+        if (b.ok) render(b); // a failed refresh keeps whatever is showing
+      } catch { /* offline: keep the snapshot */ }
+    };
+
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      btn.setAttribute('aria-label', paused ? 'Scroll scores' : 'Pause scores');
+      btn.firstElementChild!.textContent = paused ? '▶' : 'Ⅱ';
+      setRun();
+    });
+    setRun();
+    refresh();
+    setInterval(refresh, 60_000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    addEventListener('resize', () => { if (!paused) setRun(); });
+  }
+</script>
