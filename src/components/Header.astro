@@ -1,21 +1,25 @@
 ---
 import { site } from '../data/site';
+interface Props { home?: boolean }
+const { home = true } = Astro.props;
+const base = home ? '' : '/';
+const links = [['Wall', '#wall'], ['Logbook', '#logbook'], ['Off the wall', '#off-the-wall'], ['Contact', '#contact']];
 ---
-<header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur print:hidden">
   <nav aria-label="Main" class="mx-auto flex h-14 max-w-6xl items-center gap-5 px-5 text-sm text-mute">
-    <a href="#top" class="font-display text-lg font-bold tracking-tight text-ink">AF<span class="text-accent">.</span><span class="sr-only"> Andrew Foster, home</span></a>
-    <ul class="hidden gap-5 sm:flex">
-      <li><a class="hover:text-ink" href="#wall">Wall</a></li>
-      <li><a class="hover:text-ink" href="#logbook">Logbook</a></li>
-      <li><a class="hover:text-ink" href="#off-the-wall">Off the wall</a></li>
+    <a href={home ? '#top' : '/'} class="font-display text-lg font-bold tracking-tight text-ink">AF<span class="text-accent">.</span><span class="sr-only"> Andrew Foster, home</span></a>
+    <ul class="hidden gap-5 md:flex">
+      {links.map(([t, h]) => <li><a class="hover:text-ink" href={base + h}>{t}</a></li>)}
     </ul>
     <span class="flex-1"></span>
-    <a class="hover:text-ink" href={site.github} rel="me">GitHub</a>
+    <a class="hidden hover:text-ink sm:inline" href={site.github} rel="me">GitHub</a>
     <a class="hidden hover:text-ink sm:inline" href={site.linkedin} rel="me">LinkedIn</a>
-    {site.email && <a class="hidden hover:text-ink sm:inline" href={`mailto:${site.email}`}>Email</a>}
     {site.resume && <a class="btn-solid" href={site.resume}>Résumé</a>}
-    <button id="theme-toggle" type="button" class="btn px-2.5" aria-label="Switch to light theme">◐</button>
+    <button id="theme-toggle" type="button" class="btn px-2.5" aria-label="Switch to light theme"><span aria-hidden="true">◐</span></button>
   </nav>
+  <ul class="flex gap-5 overflow-x-auto border-t border-line px-5 py-2 text-sm text-mute md:hidden" aria-label="Sections">
+    {links.map(([t, h]) => <li class="shrink-0"><a class="hover:text-ink" href={base + h}>{t}</a></li>)}
+  </ul>
 </header>
 <script>
   const btn = document.getElementById('theme-toggle')!;

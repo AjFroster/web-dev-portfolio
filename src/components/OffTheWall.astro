@@ -1,19 +1,36 @@
 ---
-const tiles = [
-  { h: 'Climbing', p: "Bouldering most weeks. The wall up top is the one I can't fall off." },
-  { h: 'Coaching', p: 'Part-time climbing coach: reading beta and building confidence on the wall.' },
-  { h: 'Teaching kids to code', p: 'Volunteer lessons in Scratch and Python. Kids Coding Quest came out of those sessions.' },
-];
+import Stickman from './Stickman.astro';
 ---
-<section id="off-the-wall" aria-labelledby="otw-h" class="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
+<section id="off-the-wall" aria-labelledby="otw-h" class="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 md:scroll-mt-16">
   <p class="kick">Off the wall</p>
-  <h2 id="otw-h" class="mt-2 font-display text-4xl font-bold tracking-tight">Away from the keyboard.</h2>
-  <ul class="mt-8 grid gap-4 sm:grid-cols-3" role="list">
-    {tiles.map((t) => (
-      <li class="rounded-2xl border border-line bg-panel p-5">
-        <h3 class="font-display text-lg font-bold">{t.h}</h3>
-        <p class="mt-2 text-sm text-ink/80">{t.p}</p>
-      </li>
-    ))}
+  <h2 id="otw-h" class="mt-2 font-display text-4xl font-bold tracking-tight sm:text-6xl">Away from the keyboard.</h2>
+  <ul class="mt-10 grid gap-4 md:grid-cols-3" role="list">
+    <li class="rounded-2xl border border-line bg-panel p-6">
+      <svg viewBox="0 0 160 110" class="h-28 w-full text-ink" aria-hidden="true">
+        <path d="M68 14q10-8 22 0q8 6-2 12q-12 5-20-2q-6-5 0-10z" class="fill-tool" />
+        <Stickman pose="hang" x={78} y={62} s={7} />
+      </svg>
+      <h3 class="mt-4 font-display text-xl font-bold">Climbing</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink/85">Bouldering most weeks. The wall at the top of this page is the only one I can't fall off.</p>
+    </li>
+    <li class="rounded-2xl border border-line bg-panel p-6">
+      <svg viewBox="0 0 160 110" class="h-28 w-full text-ink" aria-hidden="true">
+        <Stickman pose="coach" x={48} y={66} s={7} />
+        <path d="M108 18q8-6 16 0q6 5-2 9q-9 4-15-1q-4-4 1-8z" class="fill-hockey" />
+        <Stickman pose="reach" x={110} y={62} s={5} />
+      </svg>
+      <h3 class="mt-4 font-display text-xl font-bold">Coaching</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink/85">Part-time climbing coach: reading beta, breaking a hard move into small ones, building confidence.</p>
+    </li>
+    <li class="rounded-2xl border border-line bg-panel p-6">
+      <svg viewBox="0 0 160 110" class="h-28 w-full text-ink" aria-hidden="true">
+        <rect x="82" y="18" width="66" height="44" rx="5" class="fill-panel stroke-game" stroke-width="2" />
+        <text x="90" y="45" class="fill-game font-mono" font-size="12">print()</text>
+        <Stickman pose="teach" x={46} y={66} s={7} />
+        <Stickman pose="coach" x={104} y={86} s={4} />
+      </svg>
+      <h3 class="mt-4 font-display text-xl font-bold">Teaching kids to code</h3>
+      <p class="mt-2 text-sm leading-relaxed text-ink/85">Volunteer lessons in Scratch and Python. Kids Coding Quest, on the wall above, came out of those sessions.</p>
+    </li>
   </ul>
 </section>

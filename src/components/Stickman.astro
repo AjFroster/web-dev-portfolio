@@ -1,0 +1,22 @@
+---
+// Flat stick-figure poses, matching the Blender rig's poses. Decorative: aria-hidden.
+type Pose = 'hang' | 'reach' | 'coach' | 'teach' | 'fall' | 'top';
+interface Props { pose: Pose; x?: number; y?: number; s?: number; color?: string }
+const { pose, x = 50, y = 50, s = 5, color = 'currentColor' } = Astro.props;
+const P: Record<Pose, Record<string, [number, number]>> = {
+  hang:  { h:[0,-3], n:[0,-1.6], hip:[0,2.5], lh:[-1.6,-6], rh:[1.4,-6.2], lf:[-1.8,6.2], rf:[2.2,5.4], le:[-1.5,-3.6], re:[1.5,-3.6], lk:[-2.4,4.4], rk:[2.6,3.6] },
+  reach: { h:[0.4,-3], n:[0.3,-1.6], hip:[0,2.5], lh:[-1.4,-5.8], rh:[3.2,-7.4], lf:[-1.2,6.4], rf:[2.6,4], le:[-1.4,-3.4], re:[2.1,-4.4], lk:[-1.8,4.4], rk:[3.2,2.6] },
+  top:   { h:[0,-3], n:[0,-1.6], hip:[0,2.5], lh:[-3.6,-6.4], rh:[3.6,-6.4], lf:[-1.4,6.6], rf:[1.4,6.6], le:[-2.4,-3.6], re:[2.4,-3.6], lk:[-1.6,4.6], rk:[1.6,4.6] },
+  fall:  { h:[1.2,-2.6], n:[0.8,-1.2], hip:[-0.4,2.6], lh:[-3.6,-3], rh:[4,-1], lf:[-3.4,5], rf:[2.8,6], le:[-2,-1.6], re:[2.6,-0.6], lk:[-2.4,3.8], rk:[1.6,4.4] },
+  coach: { h:[0,-3], n:[0,-1.6], hip:[0,2.5], lh:[-1.2,2], rh:[3.8,-3.4], lf:[-1.4,6.6], rf:[1.4,6.6], le:[-1,0], re:[2.2,-1.6], lk:[-1.2,4.6], rk:[1.2,4.6] },
+  teach: { h:[0,-3], n:[0,-1.6], hip:[0,2.5], lh:[-1,2], rh:[3.4,0], lf:[-1.4,6.6], rf:[1.4,6.6], le:[-1,0], re:[1.8,-0.6], lk:[-1.2,4.6], rk:[1.2,4.6] },
+};
+const p = P[pose];
+const T = (k: string) => `${(x + p[k][0] * s).toFixed(1)},${(y + p[k][1] * s).toFixed(1)}`;
+const lines = [['n','hip'], ['n','le','lh'], ['n','re','rh'], ['hip','lk','lf'], ['hip','rk','rf']].map((ks) => ks.map(T).join(' '));
+const [hx, hy] = [x + p.h[0] * s, y + p.h[1] * s];
+---
+<g stroke={color} stroke-width={Math.max(1.6, s * 0.42)} stroke-linecap="round" stroke-linejoin="round" fill="none">
+  {lines.map((pts) => <polyline points={pts} />)}
+  <circle cx={hx} cy={hy} r={s * 1.15} fill={color} stroke="none" />
+</g>

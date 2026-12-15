@@ -428,6 +428,45 @@ light((3, -1.5, 3), 500, 2, "#ff7a3d")
 light((0, -2, -1), 120, 3, "#4cc9f0")
 render(os.path.join(PREV, "hero_scene.png"))
 
+# ---- preview D: portrait hero still for the site's first screen (right column)
+reset()
+setup_render(900, 1100, samples=32)
+rng = random.Random(11)
+for i in range(2):
+    p = make_panel(f"pp{i}", 0, w=2.4, h=2.4)
+    p.location = (i * 2.42 - 1.21, 0.1, 1.2 + 0 * i)
+for i in range(2):
+    p = make_panel(f"pq{i}", 0, w=2.4, h=2.4)
+    p.location = (i * 2.42 - 1.21, 0.1, 3.62)
+cats_cycle = ["hockey", "ai", "tool", "game", "hockey", "web", "ai", "tool", "school", "hockey", "game", "web"]
+kinds = ["jug", "crimp", "sloper", "pinch", "pocket", "macro"]
+# a route that zig-zags up the wall, plus scattered extras
+route_pts = []
+for i in range(11):
+    x = -0.55 + (0.55 if i % 2 else -0.15) + rng.uniform(-0.2, 0.2)
+    z = 0.35 + i * 0.42
+    h = make_hold(kinds[i % len(kinds)], CATEGORY[cats_cycle[i % len(cats_cycle)]], seed=40 + i)
+    h.location = (x, 0.02, z)
+    route_pts.append((x, z))
+for i in range(16):
+    h = make_hold(kinds[(i * 5) % len(kinds)], CATEGORY[cats_cycle[(i * 7) % len(cats_cycle)]], seed=90 + i)
+    h.location = (rng.uniform(-1.6, 1.4), 0.02, rng.uniform(0.2, 4.6))
+    h.scale = (0.8, 0.8, 0.8)
+v = make_hold("volume", "#3a3f48", seed=5)
+v.location = (0.9, 0.02, 1.4)
+a, b, ap = make_stickman()
+a.animation_data_clear()
+ap("reach")
+hx, hz = route_pts[7]
+grab = make_hold("jug", CATEGORY["hockey"], seed=7)
+grab.location = (hx, 0.02, hz)
+a.location = (hx + 0.02, -0.06, hz - 1.02)
+cam = camera((-0.1, -6.2, 2.5), (-0.1, 0, 2.5), ortho=3.9)
+light((-3, -3, 5), 1700, 5)
+light((3, -1.5, 2.5), 600, 2, "#ff7a3d")
+light((0, -2, -1), 150, 3, "#4cc9f0")
+render(os.path.join(PREV, "hero_portrait.png"))
+
 with open(os.path.join(OUT, "sizes.txt"), "w") as f:
     for k, s in sizes.items():
         f.write(f"{k}\t{s}\n")

@@ -1,0 +1,84 @@
+---
+// HTML résumé built from the same data as the home page (decision D-02). Print → "Save as PDF" gives a one-pager.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import experience from '../data/experience.json';
+import { site } from '../data/site';
+import { buildRoutes } from '../lib/wall';
+import { ym } from '../lib/dates';
+
+const work = experience.filter((e) => !e.role.startsWith('B.Eng'));
+const school = experience.filter((e) => e.role.startsWith('B.Eng'));
+const projects = buildRoutes().filter((r) => r.featured);
+const skills = [...new Set(work.flatMap((e) => e.tags))];
+const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<Base title={`Résumé · ${site.name}`} description={`Résumé of ${site.name}, ${site.role.toLowerCase()} in ${site.city}.`}>
+  <Header home={false} />
+  <main id="main" class="resume mx-auto max-w-3xl px-5 py-14 print:max-w-none print:p-0">
+    <div class="mb-10 flex flex-wrap items-center justify-between gap-3 print:hidden">
+      <a class="text-sm text-mute hover:text-ink" href="/">← Back to the wall</a>
+      <button id="print" type="button" class="btn-solid">Save as PDF</button>
+    </div>
+    <header class="border-b border-line pb-6">
+      <h1 class="font-display text-5xl font-bold tracking-tight">{site.name}</h1>
+      <p class="mt-2 text-lg">{site.role} · {site.city}</p>
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-mute" aria-label="Links">
+        <li><a class="hover:text-ink" href={site.linkedin}>{host(site.linkedin)}</a></li>
+        <li><a class="hover:text-ink" href={site.github}>{host(site.github)}</a></li>
+        <li><a class="hover:text-ink" href={Astro.site?.href}>{host(Astro.site?.href ?? '')}</a></li>
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      </ul>
+    </header>
+
+    <section aria-labelledby="r-summary" class="py-6">
+      <h2 id="r-summary" class="kick">Summary</h2>
+      <p class="mt-2 leading-relaxed">
+        Software developer with 5 years building AI-focused microservices and cloud systems in Python, C# and Java on
+        Kubernetes. Scrum Master at JSI. Outside work: NHL analytics, automation tools and AI-agent side projects.
+      </p>
+    </section>
+
+    <section aria-labelledby="r-exp" class="border-t border-line py-6">
+      <h2 id="r-exp" class="kick">Experience</h2>
+      <ol class="mt-3 space-y-5" role="list">
+        {work.map((e) => (
+          <li>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3 class="font-display text-lg font-bold">{e.role} · {e.org}</h3>
+              <p class="font-mono text-xs text-mute">{ym(e.start)} – {ym(e.end)} · {e.place}</p>
+            </div>
+            <p class="mt-1 text-sm leading-relaxed">{e.beta}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="r-proj" class="border-t border-line py-6">
+      <h2 id="r-proj" class="kick">Selected projects</h2>
+      <ul class="mt-3 space-y-2.5" role="list">
+        {projects.map((p) => (
+          <li class="text-sm"><span class="font-semibold">{p.title}</span>{p.language && <span class="font-mono text-xs text-mute"> · {p.language}</span>} — {p.blurb}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="r-edu" class="border-t border-line py-6">
+      <h2 id="r-edu" class="kick">Education</h2>
+      {school.map((e) => (
+        <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4">
+          <h3 class="font-display text-lg font-bold">{e.role} · {e.org}</h3>
+          <p class="font-mono text-xs text-mute">{ym(e.end)}</p>
+        </div>
+      ))}
+    </section>
+
+    <section aria-labelledby="r-skills" class="border-t border-line py-6">
+      <h2 id="r-skills" class="kick">Skills</h2>
+      <p class="mt-2 text-sm">{[...skills.filter((s) => !['Cloud', 'AI'].includes(s)), 'TypeScript', 'React', 'Astro', 'Azure', 'GitHub Actions', 'Agile'].join(' · ')}</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('print')?.addEventListener('click', () => window.print());
+  </script>
+</Base>

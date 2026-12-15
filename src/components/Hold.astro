@@ -1,0 +1,17 @@
+---
+// A small hold-shaped blob used as the category marker. Shape varies by seed.
+interface Props { cls: string; seed?: number; size?: number }
+const { cls, seed = 1, size = 14 } = Astro.props;
+const n = 7, r = 10, pts: [number, number][] = [];
+for (let i = 0; i < n; i++) {
+  const a = (i / n) * Math.PI * 2 + seed;
+  const rr = r * (0.72 + ((Math.sin(seed * 9 + i * 2.3) + 1) / 2) * 0.4);
+  pts.push([12 + Math.cos(a) * rr, 12 + Math.sin(a) * rr * 0.82]);
+}
+let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+for (let i = 0; i < n; i++) {
+  const [px, py] = pts[i], [qx, qy] = pts[(i + 1) % n];
+  d += ` Q${px.toFixed(1)},${py.toFixed(1)} ${((px + qx) / 2).toFixed(1)},${((py + qy) / 2).toFixed(1)}`;
+}
+---
+<svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" class={`shrink-0 ${cls}`}><path d={d + 'Z'} fill="currentColor" /><circle cx="9" cy="9" r="2" fill="#fff" opacity=".35" /></svg>

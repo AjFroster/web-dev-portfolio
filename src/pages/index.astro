@@ -5,18 +5,21 @@ import Hero from '../components/Hero.astro';
 import WallList from '../components/WallList.astro';
 import Logbook from '../components/Logbook.astro';
 import OffTheWall from '../components/OffTheWall.astro';
+import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import { buildRoutes } from '../lib/wall';
 
 const routes = buildRoutes();
+const latest = routes.find((r) => !r.course)?.title ?? '';
 ---
 <Base>
   <Header />
   <main id="main">
-    <Hero routeCount={routes.length} />
+    <Hero routeCount={routes.length} latest={latest} />
     <WallList routes={routes} />
     <Logbook />
     <OffTheWall />
+    <Contact />
   </main>
   <Footer />
 </Base>

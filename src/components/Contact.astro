@@ -1,0 +1,18 @@
+---
+import { site } from '../data/site';
+---
+<section id="contact" aria-labelledby="contact-h" class="border-t border-line">
+  <div class="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 md:scroll-mt-16">
+    <p class="kick">Contact</p>
+    <h2 id="contact-h" class="mt-2 max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">
+      Got a route for me<span class="text-accent">?</span>
+    </h2>
+    <p class="mt-5 max-w-xl text-lg text-ink/85">Roles, side projects or a good hockey model argument. LinkedIn is the fastest way to reach me.</p>
+    <div class="mt-8 flex flex-wrap gap-2.5">
+      <a class="btn-solid" href={site.linkedin} rel="me">Message me on LinkedIn <span aria-hidden="true">↗</span></a>
+      {site.email && <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>}
+      <a class="btn" href={site.github} rel="me">GitHub</a>
+      {site.resume && <a class="btn" href={site.resume}>Résumé</a>}
+    </div>
+  </div>
+</section>

@@ -9,5 +9,5 @@ export const site = {
   github: 'https://github.com/AjFroster',
   linkedin: 'https://www.linkedin.com/in/andrew-foster-518b32156/',
   email: null as string | null, // not published yet: waiting for Andrew's OK
-  resume: null as string | null, // e.g. '/andrew-foster-resume.pdf' once the PDF is approved
+  resume: '/resume' as string | null, // HTML résumé with a print stylesheet (decision D-02)
 };

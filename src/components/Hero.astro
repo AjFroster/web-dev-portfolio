@@ -1,20 +1,41 @@
 ---
+import { Picture } from 'astro:assets';
 import { site } from '../data/site';
-interface Props { routeCount: number }
-const { routeCount } = Astro.props;
+import heroWall from '../assets/hero-wall.png';
+interface Props { routeCount: number; latest: string }
+const { routeCount, latest } = Astro.props;
 ---
-<section id="top" class="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-24">
-  <p class="kick">{site.role} · {site.city}</p>
-  <h1 class="mt-4 font-display text-6xl font-bold leading-[0.92] tracking-[-0.045em] sm:text-8xl">
-    Andrew<br />Foster<span class="text-accent">.</span>
-  </h1>
-  <p class="mt-6 max-w-xl text-lg text-ink/80 sm:text-xl">{site.headline}</p>
-  <div class="mt-7 flex flex-wrap gap-2.5">
-    <a class="btn-solid" href="#wall">Climb the wall ↓</a>
-    {site.resume && <a class="btn" href={site.resume}>Résumé</a>}
-    <a class="btn" href={site.linkedin} rel="me">LinkedIn</a>
+<section id="top" class="relative isolate overflow-hidden border-b border-line">
+  <div class="mx-auto grid max-w-6xl lg:min-h-[calc(100svh-3.5rem)] lg:grid-cols-[1.05fr_1fr]">
+    <div class="relative z-10 flex flex-col justify-center px-5 pb-10 pt-14 sm:pt-20 lg:py-20">
+      <p class="kick">{site.role} · {site.city}</p>
+      <h1 class="mt-4 font-display text-[clamp(3.5rem,11vw,7.5rem)] font-bold leading-[0.9] tracking-[-0.045em]">
+        Andrew<br />Foster<span class="text-accent">.</span>
+      </h1>
+      <p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink/85 sm:text-xl">{site.headline}</p>
+      <div class="mt-8 flex flex-wrap gap-2.5">
+        <a class="btn-solid" href="#wall">Climb the wall <span aria-hidden="true">↓</span></a>
+        {site.resume && <a class="btn" href={site.resume}>Résumé</a>}
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+      <dl class="mt-12 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-5 font-mono text-xs text-mute">
+        <div><dt>Repos on the wall</dt><dd class="mt-1 font-display text-2xl font-bold text-ink">{routeCount}</dd></div>
+        <div><dt>Years shipping</dt><dd class="mt-1 font-display text-2xl font-bold text-ink">5</dd></div>
+        <div><dt>Latest send</dt><dd class="mt-1 truncate font-display text-base font-bold text-ink">{latest}</dd></div>
+      </dl>
+    </div>
+    <div class="relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[47vw]">
+      <Picture
+        src={heroWall}
+        formats={['avif', 'webp']}
+        widths={[450, 700, 900]}
+        sizes="(min-width: 1024px) 48vw, 100vw"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full object-cover object-[50%_30%] lg:[mask-image:linear-gradient(to_right,transparent,black_18%)]"
+      />
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent lg:hidden"></div>
+    </div>
   </div>
-  <p class="mt-10 flex flex-wrap gap-x-4 font-mono text-xs text-mute">
-    <span>{routeCount} repos on the wall</span><span aria-hidden="true">·</span><span>JSI · Cistel · eSight</span>
-  </p>
 </section>
