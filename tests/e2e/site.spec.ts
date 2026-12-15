@@ -120,3 +120,68 @@ test('no horizontal scroll on any page', async ({ page }) => {
     expect(over, path).toBeLessThanOrEqual(0);
   }
 });
+
+// ---- T-009: NHL strip and ridge climber ----
+const board = (n: number, away = 'TST') => ({
+  ok: true, date: '2026-12-14', updated: Date.now(),
+  scores: Array.from({ length: n }, (_, i) => ({ id: i, away: i ? 'AWY' : away, home: 'HME', awayScore: 2, homeScore: 1, status: i % 2 ? 'P2 10:00' : 'FINAL', live: i % 2 === 1 })),
+});
+
+test('the NHL strip renders above the header without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const strip = page.getByRole('region', { name: 'NHL scores' });
+  await expect(strip).toBeVisible();
+  expect(await strip.locator('li').count()).toBeGreaterThan(0);
+  const [s, h] = await Promise.all([strip.boundingBox(), page.locator('header').boundingBox()]);
+  expect(s!.y).toBeLessThan(h!.y);
+  await expect(strip).not.toHaveAttribute('data-run', /.*/); // nothing moves without JS
+  await ctx.close();
+});
+
+test('the strip refreshes from /api/scores and keeps its snapshot when that fails', async ({ page }) => {
+  await page.route('**/api/scores', (r) => r.fulfill({ json: board(3) }));
+  await page.goto('/');
+  await expect(page.locator('#scores')).toContainText('TST');
+  await expect(page.locator('#scores small.on').first()).toContainText('P2 10:00');
+
+  await page.unroute('**/api/scores');
+  await page.route('**/api/scores', (r) => r.fulfill({ status: 503, body: 'down' }));
+  await page.reload();
+  expect(await page.locator('#scores li').count()).toBeGreaterThan(0);
+});
+
+test('a long scoreboard scrolls and the pause button stops it', async ({ page }) => {
+  await page.route('**/api/scores', (r) => r.fulfill({ json: board(14) }));
+  await page.goto('/');
+  const strip = page.locator('#scores');
+  await expect(strip).toHaveAttribute('data-run', '');
+  await page.getByRole('button', { name: 'Pause scores' }).click();
+  await expect(strip).not.toHaveAttribute('data-run', /.*/);
+  await page.getByRole('button', { name: 'Scroll scores' }).click();
+  await expect(strip).toHaveAttribute('data-run', '');
+});
+
+test('browsing Selected work moves the climber along the ridge (pointer and keyboard)', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const climber = page.locator('#hero-climber');
+  const rows = page.locator('.work-row summary');
+  if (isMobile) await rows.nth(0).tap(); else await rows.nth(0).hover();
+  await expect(climber).toHaveAttribute('style', /translate\(127px, ?351px\)/);
+  await rows.nth(3).focus();
+  await expect(climber).toHaveAttribute('style', /translate\(434px, ?299px\)/);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('keeps the climber still and the strip unscrolled', async ({ page }) => {
+    await page.route('**/api/scores', (r) => r.fulfill({ json: board(14) }));
+    await page.goto('/');
+    const before = await page.locator('#hero-climber').getAttribute('style');
+    await page.locator('.work-row summary').nth(0).focus();
+    await expect(page.locator('#hero-climber')).toHaveAttribute('style', before!);
+    await expect(page.locator('#scores')).toContainText('TST');
+    await expect(page.locator('#scores')).not.toHaveAttribute('data-run', /.*/);
+  });
+});

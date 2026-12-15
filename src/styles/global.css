@@ -79,3 +79,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   html { font-size: 11px; }
   .resume a { text-decoration: none; }
 }
+
+/* Below-the-fold sections skip layout and paint until they near the viewport (keeps first-load main-thread work low). */
+#logbook, #wall, #off-the-wall, #contact { content-visibility: auto; contain-intrinsic-size: auto 900px; }

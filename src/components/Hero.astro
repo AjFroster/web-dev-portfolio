@@ -2,8 +2,8 @@
 // Citadel of Mist hero (D-09): name and work first; one floating castle, a ridge with the climber,
 // and the heron that transforms with the theme. The SVG is decorative and themed by CSS variables.
 import { site } from '../data/site';
-// Ridge stops in SVG units. The climber's later jumps (T-009 to T-011) move between these.
-const stops = [[127, 351], [234, 361], [346, 317], [434, 299]];
+// Ridge stops in SVG units, one per Selected work row: browsing a row sends the climber to its stop (T-009).
+const stops = [[127, 351], [234, 361], [346, 317], [434, 299], [512, 267]];
 const [cx, cy] = stops[2];
 ---
 <section id="top" class="hero relative border-b border-line">
@@ -42,12 +42,14 @@ const [cx, cy] = stops[2];
         <g mask="url(#sides)">
         <path style="fill:var(--far)" d="M0 295l115-91 30 39 24-8 83 68 85-54 38 15 57-47 128 90v85H0Z" />
         <path style="fill:var(--ridge)" opacity=".54" d="M0 317l104-46 73 45 65-24 45 32 85-36 88 35 100-17v85H0Z" />
-        <path style="fill:var(--bg)" d="M0 390L127 351 234 361 346 317 434 299 560 247V430H0Z" />
-        <path class="ridge" d="M0 390L127 351 234 361 346 317 434 299 560 247" fill="none" style="stroke:var(--accent)" stroke-width="2" />
+        </g>
+        <path class="ground" style="fill:var(--bg)" d="M0 390L127 351 234 361 346 317 434 299 560 247V430H0Z" />
+        <g mask="url(#sides)">
+          <path class="ridge" d="M0 390L127 351 234 361 346 317 434 299 560 247" fill="none" style="stroke:var(--accent)" stroke-width="2" />
         </g>
         <g style="fill:var(--accent)">{stops.map(([x, y]) => <circle cx={x} cy={y} r="5" />)}</g>
-        <g id="hero-climber" transform={`translate(${cx} ${cy})`}>
-          <g stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--ink)">
+        <g id="hero-climber" data-stops={JSON.stringify(stops)} style={`transform:translate(${cx}px,${cy}px)`}>
+          <g class="runner" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--ink)">
             <path d="M-11 4L-15-10-3-24 10-21 13-3M-3-24L4-43M-16-33L-6-32 4-43 14-42 21-54" />
             <circle cx="7" cy="-54" r="8" stroke="none" style="fill:var(--ink)" />
             <path d="M14-55L-2-57-14-62" stroke-width="3" style="stroke:var(--accent)" />
@@ -64,11 +66,39 @@ const [cx, cy] = stops[2];
   .castle { animation: float 7s ease-in-out infinite; }
   @keyframes flag { 50% { transform: scaleX(.82) skewY(4deg); } }
   @keyframes float { 50% { transform: translateY(-5px); } }
-  @media (prefers-reduced-motion: reduce) { .flag, .castle { animation: none; } }
+  #hero-climber { transition: transform .8s cubic-bezier(.4, 0, .18, 1); }
+  .runner { transform-box: view-box; transform-origin: 0 0; }
+  .runner.leap { animation: leap .8s cubic-bezier(.4, 0, .18, 1); }
+  @keyframes leap { 50% { transform: translateY(-46px) rotate(10deg); } }
+  @media (prefers-reduced-motion: reduce) { .flag, .castle, .runner.leap { animation: none; } #hero-climber { transition: none; } }
 </style>
 
 <script>
   import { drawHeron, drawMorph } from '../lib/heron';
+
+  // Ridge: browsing a Selected work row (pointer, keyboard focus or tap) sends the climber to that row's stop.
+  // Under reduced motion the climber stays where it is; the list itself never depends on this.
+  const climber = document.getElementById('hero-climber');
+  if (climber && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const stops = JSON.parse(climber.dataset.stops ?? '[]') as [number, number][];
+    const runner = climber.querySelector<SVGGElement>('.runner')!;
+    let at = 2;
+    const go = (i: number) => {
+      const target = i % stops.length;
+      if (target === at) return;
+      at = target;
+      const [x, y] = stops[target];
+      climber.style.transform = `translate(${x}px,${y}px)`;
+      runner.classList.remove('leap');
+      void runner.getBoundingClientRect(); // restart the leap animation
+      runner.classList.add('leap');
+    };
+    document.querySelectorAll<HTMLElement>('.work-row').forEach((row, i) => {
+      row.addEventListener('pointerenter', () => go(i));
+      row.addEventListener('focusin', () => go(i));
+      row.addEventListener('click', () => go(i)); // touch has no hover
+    });
+  }
 
   const canvas = document.getElementById('heron') as HTMLCanvasElement | null;
   const ctx = canvas?.getContext('2d');
@@ -97,8 +127,9 @@ const [cx, cy] = stops[2];
       if (visible && (morph || !reduced.matches) && ms - last > 40) { frame(ms); last = ms; }
       requestAnimationFrame(loop);
     };
-    frame(0);
-    requestAnimationFrame(loop);
+    // Start once the page is idle so the first paint isn't competing with the canvas.
+    const start = () => { frame(0); requestAnimationFrame(loop); };
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 }); else setTimeout(start, 200);
 
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
 

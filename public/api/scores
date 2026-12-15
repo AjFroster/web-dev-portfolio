@@ -1,0 +1,1 @@
+{"ok":false,"date":null,"updated":0,"scores":[],"note":"Static fallback for local previews. On Netlify the scores function owns this path and takes precedence over this file."}
