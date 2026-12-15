@@ -1,0 +1,38 @@
+[
+  {
+    "role": "Intermediate Software Developer",
+    "org": "JSI",
+    "place": "Ottawa (hybrid)",
+    "start": "2025-01",
+    "end": null,
+    "beta": "Builds AI-focused microservices in Python, C# and Java on Kubernetes. Scrum Master: runs the sprints and keeps delivery on track.",
+    "tags": ["Python", "C#", "Java", "Kubernetes", "Scrum"]
+  },
+  {
+    "role": "Software Developer",
+    "org": "Cistel Technology",
+    "place": "Canada",
+    "start": "2021-12",
+    "end": "2025-01",
+    "beta": "Research projects and contracts across cloud and AI development.",
+    "tags": ["Java", "Cloud", "AI"]
+  },
+  {
+    "role": "B.Eng. Software Engineering",
+    "org": "Carleton University",
+    "place": "Ottawa",
+    "start": "2016-09",
+    "end": "2021-05",
+    "beta": "Capstone: a GitHub-automated kanban board.",
+    "tags": []
+  },
+  {
+    "role": "Software Engineer, intern",
+    "org": "eSight Eyewear",
+    "place": "Ottawa",
+    "start": "2020-04",
+    "end": "2020-08",
+    "beta": "Development team for the eSight 4 release.",
+    "tags": ["Java", "Jira"]
+  }
+]

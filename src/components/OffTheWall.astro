@@ -1,0 +1,19 @@
+---
+const tiles = [
+  { h: 'Climbing', p: "Bouldering most weeks. The wall up top is the one I can't fall off." },
+  { h: 'Coaching', p: 'Part-time climbing coach: reading beta and building confidence on the wall.' },
+  { h: 'Teaching kids to code', p: 'Volunteer lessons in Scratch and Python. Kids Coding Quest came out of those sessions.' },
+];
+---
+<section id="off-the-wall" aria-labelledby="otw-h" class="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
+  <p class="kick">Off the wall</p>
+  <h2 id="otw-h" class="mt-2 font-display text-4xl font-bold tracking-tight">Away from the keyboard.</h2>
+  <ul class="mt-8 grid gap-4 sm:grid-cols-3" role="list">
+    {tiles.map((t) => (
+      <li class="rounded-2xl border border-line bg-panel p-5">
+        <h3 class="font-display text-lg font-bold">{t.h}</h3>
+        <p class="mt-2 text-sm text-ink/80">{t.p}</p>
+      </li>
+    ))}
+  </ul>
+</section>

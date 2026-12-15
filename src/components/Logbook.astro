@@ -1,0 +1,19 @@
+---
+import experience from '../data/experience.json';
+const fmt = (ym: string | null) =>
+  ym ? new Date(`${ym}-01T12:00:00Z`).toLocaleDateString('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'now';
+---
+<section id="logbook" aria-labelledby="logbook-h" class="mx-auto max-w-6xl scroll-mt-16 px-5 py-16">
+  <p class="kick">Logbook</p>
+  <h2 id="logbook-h" class="mt-2 font-display text-4xl font-bold tracking-tight">Where I've climbed.</h2>
+  <ol class="mt-8 divide-y divide-line border-y border-line" role="list">
+    {experience.map((e) => (
+      <li class="grid gap-1 py-5 sm:grid-cols-[1.2fr_1fr_0.8fr_2fr] sm:gap-6">
+        <h3 class="font-display text-base font-bold">{e.role}</h3>
+        <p class="text-sm">{e.org} <span class="text-mute">· {e.place}</span></p>
+        <p class="font-mono text-xs text-mute"><time datetime={e.start}>{fmt(e.start)}</time> – {e.end ? <time datetime={e.end}>{fmt(e.end)}</time> : 'now'}</p>
+        <p class="text-sm text-ink/80">{e.beta}</p>
+      </li>
+    ))}
+  </ol>
+</section>

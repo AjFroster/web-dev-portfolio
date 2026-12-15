@@ -1,0 +1,31 @@
+---
+import { site } from '../data/site';
+---
+<header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+  <nav aria-label="Main" class="mx-auto flex h-14 max-w-6xl items-center gap-5 px-5 text-sm text-mute">
+    <a href="#top" class="font-display text-lg font-bold tracking-tight text-ink">AF<span class="text-accent">.</span><span class="sr-only"> Andrew Foster, home</span></a>
+    <ul class="hidden gap-5 sm:flex">
+      <li><a class="hover:text-ink" href="#wall">Wall</a></li>
+      <li><a class="hover:text-ink" href="#logbook">Logbook</a></li>
+      <li><a class="hover:text-ink" href="#off-the-wall">Off the wall</a></li>
+    </ul>
+    <span class="flex-1"></span>
+    <a class="hover:text-ink" href={site.github} rel="me">GitHub</a>
+    <a class="hidden hover:text-ink sm:inline" href={site.linkedin} rel="me">LinkedIn</a>
+    {site.email && <a class="hidden hover:text-ink sm:inline" href={`mailto:${site.email}`}>Email</a>}
+    {site.resume && <a class="btn-solid" href={site.resume}>Résumé</a>}
+    <button id="theme-toggle" type="button" class="btn px-2.5" aria-label="Switch to light theme">◐</button>
+  </nav>
+</header>
+<script>
+  const btn = document.getElementById('theme-toggle')!;
+  const root = document.documentElement;
+  const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+  label();
+  btn.addEventListener('click', () => {
+    const light = root.dataset.theme !== 'light';
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
+    try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch {}
+    label();
+  });
+</script>

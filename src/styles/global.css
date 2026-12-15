@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Dark is the default; [data-theme="light"] on <html> switches. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-hockey: #4cc9f0;
+  --color-ai: #a77bf3;
+  --color-tool: #ff7a3d;
+  --color-game: #3ddc97;
+  --color-web: #c9ccd1;
+  --color-school: #f5c542;
+}
+
+:root {
+  --bg: #0e1013; --panel: #15181d; --line: #262b33; --ink: #eceae4; --mute: #9aa0a9;
+  --accent: #ff7a3d; --accent-ink: #ff8f5c; --on-accent: #111;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f4f1ea; --panel: #fffdf8; --line: #ddd6c8; --ink: #17191d; --mute: #5b5f66;
+  --accent: #c2410c; --accent-ink: #b33a08; --on-accent: #fff;
+  color-scheme: light;
+}
+
+html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@utility kick { @apply font-mono text-xs font-semibold uppercase tracking-[0.12em] text-accent-ink; }
+@utility btn { @apply inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-accent; }
+@utility btn-solid { @apply inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent px-3.5 py-1.5 text-sm font-bold; color: var(--on-accent); }
+@utility chip { @apply rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-mute; }
