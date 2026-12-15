@@ -29,3 +29,6 @@ dist-ssr
 /lhci-report/
 /.lighthouseci/
 .astro/
+
+# Agent hand-off notes (Claude <-> Astra/Codex). Local only, never committed.
+/AGENTS/
