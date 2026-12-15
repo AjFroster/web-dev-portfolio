@@ -1,12 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource/newsreader/latin-400.css";
+@import "@fontsource/newsreader/latin-400-italic.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Dark is the default; [data-theme="light"] on <html> switches. */
+/* Citadel of Mist (D-08/D-09): icy daylight is the default; [data-theme="dark"] on <html> is ember dusk. */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --color-bg: var(--bg);
   --color-panel: var(--panel);
@@ -24,15 +25,19 @@
 }
 
 :root {
-  --bg: #0e1013; --panel: #15181d; --line: #262b33; --ink: #eceae4; --mute: #9aa0a9;
-  --accent: #ff7a3d; --accent-ink: #ff8f5c; --on-accent: #111;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --bg: #f4f1ea; --panel: #fffdf8; --line: #ddd6c8; --ink: #17191d; --mute: #5b5f66;
-  --accent: #c2410c; --accent-ink: #b33a08; --on-accent: #fff;
+  --bg: #f6fbff; --panel: #ffffff; --line: #cddfea; --ink: #112f49; --mute: #455f76;
+  --accent: #096ca8; --accent-ink: #075f94; --on-accent: #fff;
+  --sky: #caedff; --ridge: #99c9e6; --far: #deeffa; --castle: #3f8fc4;
   color-scheme: light;
 }
+:root[data-theme="dark"] {
+  --bg: #151518; --panel: #1d1b1f; --line: #403738; --ink: #fff4e7; --mute: #d0c2bc;
+  --accent: #ff955b; --accent-ink: #ff9d66; --on-accent: #151518;
+  --sky: #873b26; --ridge: #a15439; --far: #352429; --castle: #e07a4a;
+  color-scheme: dark;
+}
+/* Colours ease between themes; the heron's own transformation runs in its canvas. */
+html.theme-shift, html.theme-shift * { transition: background-color .6s ease, color .6s ease, border-color .6s ease, fill .6s ease, stroke .6s ease, stop-color .6s ease !important; }
 
 html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
@@ -70,7 +75,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* Résumé: print as a clean black-on-white one-pager. */
 @media print {
   @page { margin: 14mm; }
-  :root, :root[data-theme="light"] { --bg: #fff; --panel: #fff; --line: #ccc; --ink: #000; --mute: #444; --accent: #000; --accent-ink: #000; }
+  :root, :root[data-theme="dark"] { --bg: #fff; --panel: #fff; --line: #ccc; --ink: #000; --mute: #444; --accent: #000; --accent-ink: #000; }
   html { font-size: 11px; }
   .resume a { text-decoration: none; }
 }

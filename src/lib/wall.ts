@@ -15,6 +15,7 @@ export interface Route {
   name: string;
   title: string;
   blurb: string;
+  tagline: string | null; // one line for the Selected work row
   category: Category;
   grade: number;
   language: string | null;
@@ -27,7 +28,7 @@ export interface Route {
 }
 
 type Meta = {
-  category?: string; grade?: number; title?: string; blurb?: string; live?: string; hide?: boolean;
+  category?: string; grade?: number; title?: string; blurb?: string; tagline?: string; live?: string; hide?: boolean;
   private?: boolean; createdAt?: string; language?: string; course?: boolean; featured?: boolean;
 };
 type Repo = (typeof repos)[number];
@@ -57,6 +58,7 @@ function toRoute(name: string, m: Meta, r: Repo | null): Route {
     name,
     title: m.title ?? name,
     blurb: m.blurb ?? r?.description ?? '',
+    tagline: m.tagline ?? null,
     category: m.category as Category,
     grade: m.grade ?? 0,
     language: m.language ?? r?.language ?? null,

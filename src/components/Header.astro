@@ -3,33 +3,50 @@ import { site } from '../data/site';
 interface Props { home?: boolean }
 const { home = true } = Astro.props;
 const base = home ? '' : '/';
-const links = [['Wall', '#wall'], ['Logbook', '#logbook'], ['Off the wall', '#off-the-wall'], ['Contact', '#contact']];
+const links: [string, string][] = [['Work', '#work'], ['Experience', '#logbook'], ['All projects', '#wall']];
 ---
-<header class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur print:hidden">
-  <nav aria-label="Main" class="mx-auto flex h-14 max-w-6xl items-center gap-5 px-5 text-sm text-mute">
-    <a href={home ? '#top' : '/'} class="font-display text-lg font-bold tracking-tight text-ink">AF<span class="text-accent">.</span><span class="sr-only"> Andrew Foster, home</span></a>
-    <ul class="hidden gap-5 md:flex">
-      {links.map(([t, h]) => <li><a class="hover:text-ink" href={base + h}>{t}</a></li>)}
+<header class="sticky top-0 z-40 border-b border-line/70 bg-bg/90 backdrop-blur print:hidden">
+  <nav aria-label="Main" class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 text-[15px] lg:h-20">
+    <a href={home ? '#top' : '/'} class="mr-auto font-display text-[1.9rem] italic leading-none tracking-[-0.06em] text-ink">AF<span class="text-accent">.</span><span class="sr-only"> Andrew Foster, home</span></a>
+    <ul class="hidden items-center gap-6 md:flex">
+      {links.map(([t, h]) => <li><a class="hover:text-accent-ink" href={base + h}>{t}</a></li>)}
+      {site.resume && <li><a class="hover:text-accent-ink" href={site.resume}>Résumé</a></li>}
     </ul>
-    <span class="flex-1"></span>
-    <a class="hidden hover:text-ink sm:inline" href={site.github} rel="me">GitHub</a>
-    <a class="hidden hover:text-ink sm:inline" href={site.linkedin} rel="me">LinkedIn</a>
-    {site.resume && <a class="btn-solid" href={site.resume}>Résumé</a>}
-    <button id="theme-toggle" type="button" class="btn px-2.5" aria-label="Switch to light theme"><span aria-hidden="true">◐</span></button>
+    <a class="hidden hover:text-accent-ink sm:inline" href={site.github} rel="me">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="hidden hover:text-accent-ink sm:inline" href={site.linkedin} rel="me">LinkedIn <span aria-hidden="true">↗</span></a>
+    <button id="theme-toggle" type="button" class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-base hover:border-accent" aria-label="Switch to dusk theme">
+      <span aria-hidden="true" class="theme-icon"></span>
+    </button>
   </nav>
-  <ul class="flex gap-5 overflow-x-auto border-t border-line px-5 py-2 text-sm text-mute md:hidden" aria-label="Sections">
-    {links.map(([t, h]) => <li class="shrink-0"><a class="hover:text-ink" href={base + h}>{t}</a></li>)}
+  <ul class="flex gap-5 overflow-x-auto border-t border-line/70 px-5 py-2 text-sm md:hidden" aria-label="Sections">
+    {links.map(([t, h]) => <li class="shrink-0"><a class="hover:text-accent-ink" href={base + h}>{t}</a></li>)}
+    {site.resume && <li class="shrink-0"><a class="hover:text-accent-ink" href={site.resume}>Résumé</a></li>}
+    <li class="shrink-0 sm:hidden"><a class="hover:text-accent-ink" href={site.linkedin} rel="me">LinkedIn</a></li>
   </ul>
 </header>
+
+<style>
+  .theme-icon::before { content: '☾'; }
+  :global(:root[data-theme='dark']) .theme-icon::before { content: '☀'; }
+</style>
+
 <script>
   const btn = document.getElementById('theme-toggle')!;
   const root = document.documentElement;
-  const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-  label();
+  const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to daylight theme' : 'Switch to dusk theme');
+    if (meta) meta.content = dark ? '#151518' : '#f6fbff';
+  };
+  sync();
   btn.addEventListener('click', () => {
-    const light = root.dataset.theme !== 'light';
-    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
-    try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch {}
-    label();
+    const dark = root.dataset.theme !== 'dark';
+    root.classList.add('theme-shift');
+    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    sync();
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
+    setTimeout(() => root.classList.remove('theme-shift'), 700);
   });
 </script>

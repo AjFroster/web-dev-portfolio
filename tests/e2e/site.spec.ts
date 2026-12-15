@@ -40,12 +40,41 @@ test('skip link jumps to main content', async ({ page }) => {
   await expect(page).toHaveURL(/#main$/);
 });
 
-test('theme toggle switches and remembers light mode', async ({ page }) => {
+test('icy daylight is the default; the toggle switches to dusk and remembers it', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+  await page.getByRole('button', { name: 'Switch to dusk theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Switch to daylight theme' })).toBeVisible();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch to daylight theme' }).click();
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+});
+
+test('the heron canvas draws in both themes', async ({ page }) => {
+  await page.goto('/');
+  const inked = () => page.locator('#heron').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n;
+  });
+  expect(await inked()).toBeGreaterThan(2000);
+  await page.click('#theme-toggle');
+  await page.waitForTimeout(1200); // the 0.9 s transformation
+  expect(await inked()).toBeGreaterThan(2000);
+});
+
+test('selected work rows expand without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const rows = page.locator('#work details');
+  expect(await rows.count()).toBeGreaterThanOrEqual(4);
+  await rows.first().locator('summary').click();
+  await expect(rows.first()).toHaveAttribute('open', '');
+  await expect(rows.first().getByRole('link').first()).toBeVisible();
+  await ctx.close();
 });
 
 test.describe('wall filters with JavaScript off', () => {
